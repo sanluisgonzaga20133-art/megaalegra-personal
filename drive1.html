@@ -114,6 +114,7 @@
   .corregido-docs button{margin-left:6px}
   #fondoDocs .falta-doc{background:#FFF3B0 !important;border-color:#C9A227 !important}
   #fondoDocs .doc-bloque h3{margin:0 0 8px;font-size:15px}
+  .etiqueta-aprox{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#7A4B00;background:#FFF1C9;border:1px solid #E0B44C;border-radius:6px;padding:1px 6px;width:max-content}
   .etiqueta-historico{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#4A4038;background:#ECE6DC;border:1px solid #C9BFB1;border-radius:6px;padding:1px 6px;width:max-content}
   .tabla-bq tr.ya td{background:#F3F1EC;color:var(--gris)}
   .tabla-bq tr.aviso-hi td{background:#FFF8E8}
@@ -1437,7 +1438,7 @@ function pintar(){
     return `<tr id="fila-${r.id}" class="${clases.join(' ')}">
       <td class="num">${num[r.id] || ''}</td>
       <td class="solo-abogado">${acciones}</td>
-      <td>${celdaFecha}${prioridad}${r.porCompletar ? '<span class="etiqueta-completar">Por completar</span>' : ''}${r.historico ? `<span class="etiqueta-historico" title="Cargado del Excel antiguo (pestaña ${esc(r.cargaHoja || '')}, fila ${esc(r.cargaFila || '')})">HISTÓRICO</span>` : ''}</td>
+      <td>${celdaFecha}${prioridad}${r.porCompletar ? '<span class="etiqueta-completar">Por completar</span>' : ''}${r.historico ? `<span class="etiqueta-historico" title="Cargado del Excel antiguo (pestaña ${esc(r.cargaHoja || '')}, fila ${esc(r.cargaFila || '')})">HISTÓRICO</span>` : ''}${r.fechaAproximada ? '<span class="etiqueta-aprox" title="En el Excel no tenía fecha: se puso una fecha aproximada al cargarla">FECHA APROXIMADA</span>' : ''}</td>
       <td>${esc(r.origen) || (r.turno ? '<span class="falta">Falta el medio</span>' : '')}${r.turno ? `<span class="chico">${esc(r.turno)}</span>` : ''}</td>
       <td>${esc(r.codigo)}${tipo}</td>
       <td>${esc(r.numDoc)}</td>
@@ -5598,6 +5599,11 @@ function pintarHistorico(){
   const pasa = f => HI.filtro === 'todas' ? true : HI.filtro === 'sinMateria' ? !f.materia : HI.filtro === 'aviso' ? (f.avisos.length || f.estado !== 'nueva') : f.estado === HI.filtro;
   const vis = F.filter(pasa);
   const sinF = F.filter(f => f.sinFechaOrig);
+  // Fechas de las filas vecinas (las que sí traían fecha en el Excel), para orientar la fecha de las que no la tienen
+  const conFecha = F.filter(f => !f.sinFechaOrig && f.fecha).sort((a, b) => a.fila - b.fila);
+  const vecinas = f => ({ arriba: (conFecha.filter(x => x.fila < f.fila).pop() || {}).fecha || '', abajo: (conFecha.find(x => x.fila > f.fila) || {}).fecha || '' });
+  HI.vecinas = vecinas;
+  const nVecinas = sinF.filter(f => !f.fecha && (v => v.arriba && v.arriba === v.abajo)(vecinas(f))).length;
   const comoQueda = f => { const n = HI.nombres.get(f.dirigido) || {};
     return n.tipo === 'defensor' ? (HI_DEFS.find(d => d.id === n.id) || {}).nombre : n.tipo === 'personal' ? (HI_STAFF.find(s => s.id === n.id) || {}).nombre + ' (personal)' : f.dirigido; };
   $('hiResultado').innerHTML = `
@@ -5607,6 +5613,7 @@ function pintarHistorico(){
       • Ya están en la app (mismo código, usuario y fecha): <b>${c.existe}</b> — no se cargan.<br>
       • Repetidas dentro del archivo: <b>${c.rep}</b> — no se cargan.<br>
       • Sin fecha o con fecha no válida: <b>${c.sinFecha}</b> — no se cargan si no escribes la fecha.<br>
+      ${sinF.some(f => f.fecha) ? `• Sin fecha en el Excel y con fecha puesta aquí: <b>${sinF.filter(f => f.fecha && !f.fechaAprox).length}</b> exacta(s) y <b>${sinF.filter(f => f.fecha && f.fechaAprox).length}</b> aproximada(s) (se verán como FECHA APROXIMADA).<br>` : ''}
       • Con datos raros o vacíos (se cargan, revísalas): <b>${c.raras}</b>.<br>
       • «Dirigido a»: ${cn('defensor')} filas unidas a Defensores, ${cn('personal')} a personal administrativo, ${cn('institucion')} instituciones o anotaciones,
         <b>${cn('sinLista')} con un nombre que no está en Defensores</b> (se guardan como están escritos).
@@ -5621,11 +5628,24 @@ function pintarHistorico(){
           <td style="text-align:center">${n.filas}</td><td><select data-hi-nombre="${esc(t)}">${opciones.replace(`value="${esc(hiValorNombre(n))}"`, `value="${esc(hiValorNombre(n))}" selected`)}</select></td></tr>`; }).join('')}
     </tbody></table></div>
     ${sinF.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Filas sin fecha (${sinF.length}): ${sinF.filter(hiIncluida).length} con fecha puesta</h3>
-    <p class="ayuda">No se cargan mientras no tengan fecha. Escribe la fecha en las que puedas; las demás se quedan fuera (puedes cargarlas después en otra carga).</p>
-    <div class="tabla-bq-wrap"><table class="tabla-bq"><thead><tr><th>Fila</th><th>En el Excel decía</th><th>Fecha</th><th>Código</th><th>Usuario</th><th>Dirigido a</th><th>Documento de referencia</th><th>Queda</th></tr></thead><tbody>
-      ${sinF.map(f => `<tr class="${hiIncluida(f) ? '' : 'aviso-hi'}"><td>${f.fila}</td><td>${esc(f.fechaTxt) || '<span class="chico">(vacío)</span>'}</td>
-        <td><input type="date" data-hi-fecha="${f.fila}" value="${esc(f.fecha)}"></td><td>${esc(f.codigo)}</td><td>${esc(f.usuario)}</td><td>${esc(f.dirigido)}</td><td>${esc(f.numDoc)}</td>
-        <td>${hiIncluida(f) ? 'Se cargará' : !f.fecha ? '<span class="aviso-hi">No se carga</span>' : f.estado === 'existe' ? '<span class="aviso-hi">Ya está en la app</span>' : f.estado === 'repetida' ? '<span class="aviso-hi">Repetida en el archivo</span>' : '<span class="aviso-hi">Desmarcada</span>'}</td></tr>`).join('')}
+    <p class="ayuda">No se cargan mientras no tengan fecha. Escribe la fecha en las que puedas; las demás se quedan fuera (puedes cargarlas después en otra carga).
+      «Arriba / abajo» son las fechas de las filas con fecha más cercanas en el Excel. Si las dos son iguales, «Poner la fecha de las vecinas» la pone sola (fecha exacta).
+      Para un bloque entre dos fechas distintas: márcalas, escribe la fecha, deja marcada «Fecha aproximada» y toca «Poner esta fecha a las marcadas». En la tabla del Drive 1 se verán con la etiqueta FECHA APROXIMADA.</p>
+    <div class="fila-bq" style="flex-wrap:wrap;gap:8px;align-items:center">
+      <button type="button" class="btn-blanco" id="hiVecinas" ${nVecinas ? '' : 'disabled'}>Poner la fecha de las vecinas (${nVecinas})</button>
+      <span class="ayuda" style="margin:0">|</span>
+      <button type="button" class="btn-blanco" id="hiMarcarSinF">${sinF.some(f => !f.fecha) && sinF.filter(f => !f.fecha).every(f => f.sel) ? 'Quitar marcas' : 'Marcar las que no tienen fecha (' + sinF.filter(f => !f.fecha).length + ')'}</button>
+      <label class="ayuda" style="margin:0">Fecha <input type="date" id="hiFechaLote" value="${esc(HI.fechaLote || '')}"></label>
+      <label class="ayuda" style="margin:0"><input type="checkbox" id="hiAproxLote" ${HI.aproxLote === false ? '' : 'checked'}> Fecha aproximada</label>
+      <button type="button" class="btn-principal" id="hiPonerLote" ${sinF.some(f => f.sel) ? '' : 'disabled'}>Poner esta fecha a las marcadas (${sinF.filter(f => f.sel).length})</button>
+    </div>
+    <div class="tabla-bq-wrap"><table class="tabla-bq"><thead><tr><th>Marcar</th><th>Fila</th><th>En el Excel decía</th><th>Arriba / abajo</th><th>Fecha</th><th>Aprox.</th><th>Código</th><th>Usuario</th><th>Dirigido a</th><th>Documento de referencia</th><th>Queda</th></tr></thead><tbody>
+      ${sinF.map(f => { const v = vecinas(f); return `<tr class="${hiIncluida(f) ? '' : 'aviso-hi'}"><td style="text-align:center"><input type="checkbox" data-hi-sel="${f.fila}" ${f.sel ? 'checked' : ''} aria-label="Marcar la fila ${f.fila}"></td>
+        <td>${f.fila}</td><td>${esc(f.fechaTxt) || '<span class="chico">(vacío)</span>'}</td>
+        <td class="chico" style="white-space:nowrap">${v.arriba ? fechaCorta(v.arriba) : '—'} / ${v.abajo ? fechaCorta(v.abajo) : '—'}</td>
+        <td><input type="date" data-hi-fecha="${f.fila}" value="${esc(f.fecha)}"></td>
+        <td style="text-align:center"><input type="checkbox" data-hi-aprox="${f.fila}" ${f.fechaAprox ? 'checked' : ''} ${f.fecha ? '' : 'disabled'} aria-label="Fecha aproximada de la fila ${f.fila}"></td><td>${esc(f.codigo)}</td><td>${esc(f.usuario)}</td><td>${esc(f.dirigido)}</td><td>${esc(f.numDoc)}</td>
+        <td>${hiIncluida(f) ? 'Se cargará' : !f.fecha ? '<span class="aviso-hi">No se carga</span>' : f.estado === 'existe' ? '<span class="aviso-hi">Ya está en la app</span>' : f.estado === 'repetida' ? '<span class="aviso-hi">Repetida en el archivo</span>' : '<span class="aviso-hi">Desmarcada</span>'}${f.fechaAprox && f.fecha ? '<span class="etiqueta-aprox">FECHA APROXIMADA</span>' : ''}</td></tr>`; }).join('')}
     </tbody></table></div>` : ''}
     <h3 style="margin:16px 0 6px;font-size:15px">Filas</h3>
     <div class="fila-bq"><label class="ayuda" style="margin:0">Ver <select id="hiFiltro">${Object.entries(filtros).map(([k, t]) => `<option value="${k}" ${k === HI.filtro ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -5685,8 +5705,15 @@ $('hiResultado').addEventListener('change', e => {
     hiRevisar(); pintarHistorico(); return;
   }
   if (t.dataset.hiFila){ const f = HI.filas.find(x => x.fila === Number(t.dataset.hiFila)); if (f.estado === 'nueva') f.quitar = !t.checked; else f.forzar = t.checked; pintarHistorico(); return; }
-  if (t.dataset.hiFecha){ const f = HI.filas.find(x => x.fila === Number(t.dataset.hiFecha)); f.fecha = t.value; f.fechaEditada = true; hiRevisar(); pintarHistorico(); }
+  if (t.dataset.hiFecha){ const f = HI.filas.find(x => x.fila === Number(t.dataset.hiFecha)); f.fecha = t.value; f.fechaEditada = true; if (!f.fecha) f.fechaAprox = false; hiRevisar(); pintarHistorico(); return; }
+  // Filas sin fecha: marcar varias, «Aprox.» de cada una y lo elegido arriba de la lista (se recuerda al volver a pintar)
+  if (t.dataset.hiSel){ HI.filas.find(x => x.fila === Number(t.dataset.hiSel)).sel = t.checked; pintarHistorico(); return; }
+  if (t.dataset.hiAprox){ HI.filas.find(x => x.fila === Number(t.dataset.hiAprox)).fechaAprox = t.checked; pintarHistorico(); return; }
+  if (t.id === 'hiFechaLote'){ HI.fechaLote = t.value; return; }
+  if (t.id === 'hiAproxLote'){ HI.aproxLote = t.checked; return; }
 });
+// Pone una fecha en filas que no la traían (fechaEditada: también se puede cambiar en la tabla de abajo)
+function hiPonerFecha(f, fecha, aprox){ f.fecha = fecha; f.fechaEditada = true; f.fechaAprox = !!aprox; }
 $('hiResultado').addEventListener('click', e => {
   if (!HI) return;
   const u = e.target.closest('[data-hi-usar]');
@@ -5695,6 +5722,25 @@ $('hiResultado').addEventListener('click', e => {
   if (cr){ HI.creando = cr.dataset.hiCrear; pintarHistorico(); return; }
   if (e.target.closest('[data-hi-crear-no]')){ HI.creando = null; pintarHistorico(); return; }
   if (e.target.closest('[data-hi-crear-si]')){ crearCesado(e.target.closest('[data-hi-form]')); return; }
+  const sinF = HI.filas.filter(f => f.sinFechaOrig);
+  if (e.target.id === 'hiVecinas'){
+    // Solo las que aún no tienen fecha y cuya fila de arriba y de abajo tienen la MISMA fecha: esa es su fecha (exacta)
+    let n = 0;
+    sinF.forEach(f => { if (f.fecha) return; const v = HI.vecinas(f); if (v.arriba && v.arriba === v.abajo){ hiPonerFecha(f, v.arriba, false); n++; } });
+    hiRevisar(); pintarHistorico(); avisar(n + (n === 1 ? ' fila quedó' : ' filas quedaron') + ' con la fecha de sus vecinas.'); return;
+  }
+  // Marca solo las que aún no tienen fecha (así no se pisan las ya puestas); si ya estaban marcadas, quita todas las marcas
+  if (e.target.id === 'hiMarcarSinF'){ const faltan = sinF.filter(f => !f.fecha), todas = faltan.length && faltan.every(f => f.sel);
+    sinF.forEach(f => f.sel = !todas && !f.fecha); pintarHistorico(); return; }
+  if (e.target.id === 'hiPonerLote'){
+    const fecha = $('hiFechaLote').value, aprox = $('hiAproxLote').checked, marcadas = sinF.filter(f => f.sel);
+    if (!fecha){ avisar('Escribe la fecha que quieres poner.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > hoyIso()){ avisar('Esa fecha no es válida.'); return; }
+    marcadas.forEach(f => { hiPonerFecha(f, fecha, aprox); f.sel = false; });
+    HI.fechaLote = fecha; HI.aproxLote = aprox;
+    hiRevisar(); pintarHistorico();
+    avisar(marcadas.length + (marcadas.length === 1 ? ' fila quedó' : ' filas quedaron') + ' con fecha ' + fechaCorta(fecha) + (aprox ? ' (aproximada)' : '') + '.', 5000); return;
+  }
   if (e.target.id === 'hiCargar'){
     const n = HI.filas.filter(hiIncluida).length;
     $('hiConfirmar').innerHTML = `<div class="caja-confirmar">Se cargarán <b>${n}</b> filas de la pestaña ${esc(HI.hoja)} como HISTÓRICO, con la marca de esta carga (se puede deshacer en «Cargas hechas»). ¿Seguro?
@@ -5723,6 +5769,8 @@ function datosHistorico(f, cargaId, enMs){
     padreId: null, usuario: f.usuario, area: d ? d.area || '' : '', carpeta: f.carpeta, materia: f.materia,
     pendienteProyectar: false, plazoAbierto: false, supAbierta: false,
     historico: true, cargaId, cargaHoja: HI.hoja, cargaFila: f.fila, dirigidoTipo: n.tipo,
+    // Sin fecha en el Excel y se le puso una aproximada (ej. un bloque entre dos fechas): se ve «FECHA APROXIMADA» en la tabla
+    ...(f.fechaAprox && f.fecha ? { fechaAproximada: true } : {}),
     creadoPor: usuario.correo, creadoEn: serverTimestamp(), creadoEnMs: enMs
   };
 }
