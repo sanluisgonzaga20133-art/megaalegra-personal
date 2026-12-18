@@ -880,7 +880,7 @@ async function corregirAbogado(a, nuevoId){
       if (usuario.drive1 === 'editar'){
         const caso = await getDoc(doc(db, 'casos', a.id));
         if (caso.exists()){
-          lote.update(caso.ref, datosAbogadoDrive1(nuevoId, 'abogado'));
+          lote.update(caso.ref, { ...datosAbogadoDrive1(nuevoId, 'abogado'), corregidoDeNombre: nombreDe(antes) });
           // Drive 3: se escribe sin leerlo (depósito de datos personales)
           if (caso.data().origen === 'Correo Fono Alegra') lote.set(doc(db, 'fonoAlegra', a.id), { defensorId: nuevoId, defensorNombre: nombreDe(nuevoId) }, { merge: true });
         }
@@ -902,6 +902,8 @@ async function corregirAbogado(a, nuevoId){
     lote.update(doc(db, 'asignaciones', a.id), { abogadoActualId: nuevoId });
     if (usuario.drive1 === 'editar'){
       await ponerAbogadoActualDrive1(a.id, nuevoId, lote);
+      // Marca «Corregido de …» en la fila del Drive 1 (se ve junto al abogado)
+      if ((await getDoc(doc(db, 'casos', a.id))).exists()) lote.update(doc(db, 'casos', a.id), { corregidoDeNombre: nombreDe(antes) });
       // Si la reasignación vino de una "Solicitud de cambio de abogado" o de una reasignación en bloque del Drive 1, ese documento también pasa al nuevo
       const cambio = await getDoc(doc(db, 'casos', r.id));
       if (cambio.exists() && ['Solicitud de cambio de abogado', 'Reasignación en bloque'].includes(cambio.data().tipoDoc)){
@@ -912,7 +914,7 @@ async function corregirAbogado(a, nuevoId){
           Object.assign(extra, { estadoTexto: 'REASIGNADO A ' + nuevo, resumen: String(cambio.data().resumen || '').replace(' A ' + viejo + ',', ' A ' + nuevo + ',') });
           if (cambio.data().padreId) lote.update(doc(db, 'casos', cambio.data().padreId), { estado: 'REASIGNADO A ' + nuevo });
         }
-        lote.update(cambio.ref, { ...datosAbogadoDrive1(nuevoId, 'abogado'), ...extra });
+        lote.update(cambio.ref, { ...datosAbogadoDrive1(nuevoId, 'abogado'), ...extra, corregidoDeNombre: nombreDe(antes) });
       }
     }
     await lote.commit();

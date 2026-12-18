@@ -248,8 +248,8 @@
         <div class="barra no-imprimir docs-word">
           <strong style="font-size:13px">Memo e informe en Word:</strong>
           <label>N° memorándum <input type="text" id="docNumMemo" placeholder="Ej. 1234" size="6"></label>
-          <label>N° informe <input type="text" id="docNumInforme" placeholder="Ej. 4152" size="6"></label>
-          <label>N° informe propio <input type="text" id="docNumPropio" placeholder="Ej. 104" size="6"></label>
+          <label>N° INFORME USUARIO <input type="text" id="docNumPropio" placeholder="Ej. 104" size="6"></label>
+          <label>N° INFORME <input type="text" id="docNumInforme" placeholder="Ej. 4152" size="6"></label>
           <label>Fecha <input type="date" id="docFecha"></label>
           <label>Folios <input type="text" id="docFolios" value="04" size="3"></label>
           <button class="btn" id="btnWordInforme">⬇ Informe (Word)</button>
@@ -627,8 +627,32 @@ const DOCS_POR_DEFECTO = {
   sufijoInforme: '', sufijoInformePropio: '', sufijoMemo: '', referencia: ''
 };
 async function leerConfigDocs(){
-  try { const s = await getDoc(doc(db, 'configuracion', 'documentosFono')); return { ...DOCS_POR_DEFECTO, ...(s.exists() ? s.data() : {}) }; }
-  catch (e){ console.warn(e); return { ...DOCS_POR_DEFECTO }; }
+  const leer = async id => { try { const s = await getDoc(doc(db, 'configuracion', id)); return s.exists() ? s.data() : {}; } catch (e){ console.warn(e); return {}; } };
+  const [fono, memo, carta, firmante] = await Promise.all(['documentosFono', 'memoAsignacion', 'cartaNoProcede', 'firmante'].map(leer));
+  return { ...DOCS_POR_DEFECTO, ...fono,
+    // Un solo lugar: el memo lo firma el Director Distrital con la misma numeración que el memo de asignación
+    // (Personal y permisos › Memo de asignación; si allí falta, Carta: No procede)
+    sufijoMemo: memo.sufijoMemo || fono.sufijoMemo || '',
+    // Quien firma: UN solo lugar (Personal y permisos › «Quien firma los documentos»); mientras no se guarde, lo de las cajas antiguas
+    memoFirmaNombre: firmante.nombre || memo.firmanteNombre || carta.firmanteNombre || '',
+    memoFirmaCargo: firmante.nombre ? (firmante.cargo || '') : (memo.firmanteCargo || carta.firmanteCargo || ''),
+    // El informe lo firma el Coordinador: su nombre es el de Carta: No procede; su cargo va en Documentos de Fono Alegra
+    informeFirmaNombre: carta.coordinadorNombre || '' };
+}
+// Firma: la dependencia siempre "… de Lima Centro" (como en el Drive 1), aunque la configuración diga "… de Lima"
+const DEPENDENCIA_FIRMA = 'Defensa Pública y Acceso a la Justicia de Lima Centro';
+function lineasFirma(texto){
+  const l = String(texto || '').split('\n').map(x => x.trim()).filter(Boolean)
+    .map(x => /^defensa p[úu]blica y acceso a la justicia\.?$/i.test(x) ? DEPENDENCIA_FIRMA : x.replace(/(acceso a la justicia) de lima(?!\s*centro)\.?/i, '$1 de Lima Centro'));
+  if (l.length && !l.some(x => /acceso a la justicia/i.test(x))) l.splice(1, 0, DEPENDENCIA_FIRMA);
+  return l;
+}
+// Raya, nombre en MAYÚSCULAS y cargo en negrita, centrados; el bloque no se separa del párrafo anterior
+function bloqueFirma(nombre, cargo){
+  const f = { jc: 'center', despues: 0, juntos: true }, l = lineasFirma(cargo);
+  return [wPar(wRun('_______________________________________'), f),
+    wPar(wRun(nombre ? nombre.toLocaleUpperCase('es-PE') : '[FIRMANTE]', { b: true }), { ...f, juntos: l.length > 0 }),
+    ...l.map((x, i) => wPar(wRun(x, { b: true }), { ...f, juntos: i < l.length - 1 }))].join('');
 }
 const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const CM = 567, EMU_CM = 360000; // twips y EMU por centímetro
@@ -705,8 +729,8 @@ function textoFecha(iso, conDel){ const [a, m, d] = iso.split('-'); return 'Lima
 // Cómo se nombra el período en el texto (el mes siempre en mayúsculas)
 function frasesPeriodo(p){
   const [a, m] = (p.resaltado || p.desde).split('-'), MES = MESES_MAY[Number(m) - 1];
-  if (p.tipo === 'mes') return { asunto: 'DEL MES DE ' + MES + ' DE ' + a, asuntoMemo: 'DEL MES DE ' + MES + ' ' + a, cuerpo: 'del mes de ' + MES + ' de ' + a, en: 'En el mes de ' + MES + ' del ' + a, durante: 'durante el periodo de ' + MES + ' de ' + a, memo: 'del mes de ' + MES + ' ' + a };
-  if (p.tipo === 'acumulado') return { asunto: 'DEL PERÍODO DE ENERO A ' + MES + ' DE ' + a, asuntoMemo: 'DEL PERÍODO DE ENERO A ' + MES + ' ' + a, cuerpo: 'del período de ENERO a ' + MES + ' de ' + a, en: 'En el período de ENERO a ' + MES + ' del ' + a, durante: 'durante el periodo de ENERO a ' + MES + ' de ' + a, memo: 'del período de ENERO a ' + MES + ' ' + a };
+  if (p.tipo === 'mes') return { asunto: 'DEL MES DE ' + MES + ' DE ' + a, asuntoMemo: 'DEL MES DE ' + MES + ' ' + a, cuerpo: 'del mes de ' + MES + ' de ' + a, en: 'En el mes de ' + MES + ' de ' + a, durante: 'durante el periodo de ' + MES + ' de ' + a, memo: 'del mes de ' + MES + ' ' + a };
+  if (p.tipo === 'acumulado') return { asunto: 'DEL PERÍODO DE ENERO A ' + MES + ' DE ' + a, asuntoMemo: 'DEL PERÍODO DE ENERO A ' + MES + ' ' + a, cuerpo: 'del período de ENERO a ' + MES + ' de ' + a, en: 'En el período de ENERO a ' + MES + ' de ' + a, durante: 'durante el periodo de ENERO a ' + MES + ' de ' + a, memo: 'del período de ENERO a ' + MES + ' ' + a };
   if (p.tipo === 'anio') return { asunto: 'DEL AÑO ' + p.desde.slice(0, 4), asuntoMemo: 'DEL AÑO ' + p.desde.slice(0, 4), cuerpo: 'del año ' + p.desde.slice(0, 4), en: 'En el año ' + p.desde.slice(0, 4), durante: 'durante el año ' + p.desde.slice(0, 4), memo: 'del año ' + p.desde.slice(0, 4) };
   const r = 'del ' + fechaCorta(p.desde) + ' al ' + fechaCorta(p.hasta);
   return { asunto: 'DEL PERÍODO ' + r.toUpperCase(), asuntoMemo: 'DEL PERÍODO ' + r.toUpperCase(), cuerpo: 'del período ' + r, en: 'En el período ' + r, durante: 'durante el periodo ' + r, memo: 'del período ' + r };
@@ -714,14 +738,18 @@ function frasesPeriodo(p){
 function datosDocs(cfg){
   const anio = ($('docFecha').value || hoyIso()).slice(0, 4);
   const nInf = $('docNumInforme').value.trim() || '____', nProp = $('docNumPropio').value.trim() || '____', nMemo = $('docNumMemo').value.trim() || '____';
-  const tituloInforme = 'INFORME Nro. ' + nInf + '-' + anio + (cfg.sufijoInforme ? '-' + cfg.sufijoInforme : '') + '//INFORME NRO. N° ' + nProp + '-' + anio + (cfg.sufijoInformePropio ? '-' + cfg.sufijoInformePropio : '');
+  // Primero el N° de INFORME USUARIO (el propio) y luego el N° de INFORME (de la dependencia) — indicación del Coordinador, nov. 2026
+  const tituloInforme = 'INFORME USUARIO NRO. ' + nProp + '-' + anio + (cfg.sufijoInformePropio ? '-' + cfg.sufijoInformePropio : '') + ' // INFORME NRO. ' + nInf + '-' + anio + (cfg.sufijoInforme ? '-' + cfg.sufijoInforme : '');
   const tituloMemo = 'MEMORANDUM N° ' + nMemo + '-' + anio + (cfg.sufijoMemo ? '-' + cfg.sufijoMemo : '');
   return { anio, tituloInforme, tituloMemo, fecha: $('docFecha').value || hoyIso(), folios: $('docFolios').value.trim() || '04' };
 }
 function faltanEnConfig(cfg, cual){
   const f = [];
-  if (cual === 'informe'){ if (!cfg.informeDestNombre) f.push('destinatario del informe'); if (!cfg.correo) f.push('tu correo institucional'); if (!cfg.referencia) f.push('memorándum múltiple de referencia'); if (!cfg.sufijoInforme) f.push('parte fija del N° de informe'); }
-  else { if (!cfg.memoDestNombre) f.push('destinatario del memo'); if (!cfg.sufijoMemo) f.push('parte fija del N° de memorándum'); }
+  if (cual === 'informe'){ if (!cfg.informeDestNombre) f.push('destinatario del informe'); if (!cfg.correo) f.push('tu correo institucional'); if (!cfg.referencia) f.push('memorándum múltiple de referencia'); if (!cfg.sufijoInforme) f.push('parte fija del N° de informe');
+    if (!cfg.sufijoInformePropio) f.push('parte fija del N° de informe usuario'); if (!cfg.informeFirmaCargo) f.push('cargo de quien firma el informe');
+    if (!cfg.informeFirmaNombre) f.push('nombre del Coordinador (en «Carta: No procede»)'); }
+  else { if (!cfg.memoDestNombre) f.push('destinatario del memo'); if (!cfg.sufijoMemo) f.push('parte fija del N° de memorándum (en «Memo de asignación»)');
+    if (!cfg.memoFirmaNombre) f.push('quién firma el memo (en «Quien firma los documentos»)'); }
   return f;
 }
 async function descargarWord(cual){
@@ -757,7 +785,7 @@ async function descargarWord(cual){
       lineaEnc('Fecha', textoFecha(d.fecha, false)), linea,
       wPar(wRun('Tengo el honor de dirigirme a usted, para saludarle muy cordialmente y a la vez remitir el informe respecto el Reporte Derivación de Casos del Servicio del Fono Alegra-línea 1884 (opción 1) ' + fr.cuerpo + '; en atención a ello, se expone:')),
       wPar(wRun('I.- ANTECEDENTES:', { b: true }), { antes: 120 }),
-      wPar(wRun('Que, en calidad de Coordinador Distrital del Mega Alegra de la Defensa Pública y Acceso a la Justicia de Lima del Ministerio de Justicia y Derechos Humanos, recibo en mi correo institucional ' + (correo || '[CORREO]') + ' los datos de ciudadanos que se comunicaron a la Línea de Orientación Legal Gratuita – Fono Alegra 1884 opción 1, y que requieren el servicio de la Defensa Pública.')),
+      wPar(wRun('Que, en calidad de Coordinador Distrital del Mega Alegra de la Defensa Pública y Acceso a la Justicia de Lima Centro del Ministerio de Justicia y Derechos Humanos, recibo en mi correo institucional ' + (correo || '[CORREO]') + ' los datos de ciudadanos que se comunicaron a la Línea de Orientación Legal Gratuita – Fono Alegra 1884 opción 1, y que requieren el servicio de la Defensa Pública.')),
       wPar(wRun('Que, mediante ' + (cfg.referencia || '[MEMORANDO MÚLTIPLE DE REFERENCIA]') + ', se viene disponiendo las directrices para un mejor registro de las actividades mensuales de los/as operadores de la Línea de Orientación Legal Gratuita – Fono Alegra 1884 opción 1; por lo que se cumple con alcanzar la información.')),
       wPar(wRun('II.- ANALISIS:', { b: true }), { antes: 120 }),
       wPar(wRun('2.1. ' + fr.en + ', se remitieron las derivaciones con los datos de ciudadanos que se comunicaron a la Línea de Orientación Legal Gratuita – Fono Alegra 1884 opción 1, para recibir orientación legal y patrocinio de los Defensores Públicos de la Dirección Distrital de Lima Centro.')),
@@ -766,7 +794,9 @@ async function descargarWord(cual){
       // El cierre va pegado al último párrafo: si no cabe, pasan juntos a la hoja siguiente
       wPar(wRun('Se adjunta;'), { antes: 120, juntos: true }),
       wPar(wRun('- Excel consolidado FONO ALEGRA Línea 1884 – ' + p.titulo), { ind: { izq: 567 }, juntos: true }),
-      wPar(wRun('Es cuanto lo que tengo que informar.'), { antes: 240 })
+      // Espacio para la firma digital; la firma no se separa del cierre
+      wPar(wRun('Es cuanto lo que tengo que informar.'), { antes: 240, despues: 1400, juntos: true }),
+      bloqueFirma(cfg.informeFirmaNombre, cfg.informeFirmaCargo)
     ].join('');
     await armarDocx(c, (cfg.recuadrosInforme || []).filter(Boolean), cfg, 'INFORME MENSUAL FONO ALEGRA – ' + p.titulo.replace(/\//g, '-') + '.docx');
   } else {
@@ -776,10 +806,11 @@ async function descargarWord(cual){
       wPar('', { despues: 0 }),
       lineaEnc('Asunto', 'SE REMITE CONSOLIDADO DE LOS CASOS DERIVADOS DEL SERVICIO FONO ALEGRA 1884 (OPCION 1) ' + fr.asuntoMemo, { b: true, jc: 'both' }),
       wPar('', { despues: 0 }),
-      lineaEnc('Fecha', textoFecha(d.fecha, true)), linea,
+      lineaEnc('Fecha', textoFecha(d.fecha, false)), linea,
       wPar(wRun('Tengo el honor de dirigirme a usted, por intermedio de la presente y en atención a los documentos de la referencia, se remite ' + d.tituloInforme + ', correspondiente al consolidado de los casos derivados del servicio de FONO ALEGRA – LINEA 1884 (opción 1), ' + fr.memo + '.'), { ind: { primera: 567 } }),
       wPar(wRun('(Se adjunta ' + d.folios + ' folios incluido el presente memorándum)'), { antes: 120, juntos: true }),
-      wPar(wRun('Atentamente,'), { antes: 240 })
+      wPar(wRun('Atentamente,'), { antes: 240, despues: 1400, juntos: true }),
+      bloqueFirma(cfg.memoFirmaNombre, cfg.memoFirmaCargo)
     ].join('');
     await armarDocx(c, (cfg.recuadrosMemo || []).filter(Boolean), cfg, 'MEMO FONO ALEGRA – ' + p.titulo.replace(/\//g, '-') + '.docx');
   }

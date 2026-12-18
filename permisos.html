@@ -64,6 +64,7 @@
   td .chico{display:block;font-size:11px;color:var(--gris);font-weight:400}
   tr.bloqueado td{background:#FBEEEC}
   tr.inactivo td{background:#F1EEE8;color:var(--gris-claro)}
+  .etiqueta-cesado{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:#6B5E57;border-radius:5px;padding:1px 6px}
   td input[type=text], td input[type=date], td select{width:100%;min-width:110px;padding:5px 7px;border:1px solid var(--linea);border-radius:6px;background:#fff;font-size:12.5px}
   td input.cambiado{border-color:var(--dorado);background:#FFF8E8}
   td select.falta-trato{background:#FFF3B0}
@@ -173,7 +174,8 @@
         <label>Memorándum múltiple de referencia<input type="text" id="cfgReferencia" placeholder="memorando múltiple N° …"></label>
         <label>Parte fija del N° de informe (después del año)<input type="text" id="cfgSufInf" placeholder="JUS/ DGDP-DDPAJLIMA"></label>
         <label>Parte fija de tu N° de informe propio<input type="text" id="cfgSufProp" placeholder="DDLC-…"></label>
-        <label>Parte fija del N° de memorándum<input type="text" id="cfgSufMemo" placeholder="JUS/ DGDP-DDPAJLIMA"></label>
+        <label>Firma del informe · Cargo y dependencia (una línea por renglón; el nombre es el del Coordinador de «Carta: No procede»)<textarea id="cfgInfFirmaCargo" rows="3" placeholder="Coordinador Distrital del Mega Alegra&#10;Defensa Pública y Acceso a la Justicia de Lima Centro&#10;Ministerio de Justicia y Derechos Humanos"></textarea></label>
+        <p class="ayuda">El memo lo firma quien está en «Quien firma los documentos» y usa la misma parte fija del N° de memorándum del «Memo de asignación».</p>
         <label>Frase del año (cursiva)<input type="text" id="cfgFraseAnio"></label>
         <label>Frase del decenio (cursiva)<input type="text" id="cfgFraseDecenio"></label>
         <label>Recuadros del membrete del informe (uno por renglón)<textarea id="cfgRecInf" rows="3"></textarea></label>
@@ -186,16 +188,29 @@
       </div>
       <div class="fila-form"><button class="btn" id="btnGuardarDocs">Guardar</button></div>
     </div>
+    <!-- Quien firma: UN solo lugar para memo, oficio y cartas del Drive 1 y el memo de Fono Alegra (configuracion/firmante) -->
+    <div class="caja solo-admin" id="cajaFirmante">
+      <h3>Quien firma los documentos</h3>
+      <p class="ayuda">Un solo lugar para quien firma el memo, el oficio y las tres cartas del Drive 1 (asignación, no procede asignación, no procede cambio) y el memo de Fono Alegra del Drive 3. Cuando cambie (encargatura, vuelve el titular), se cambia solo aquí. El informe de Fono Alegra lo firma el Coordinador (no cambia).</p>
+      <div class="fila-form docs-config">
+        <label>Nombre (como sale en la firma)<input type="text" id="cfgFiNombre" placeholder="NOMBRES APELLIDOS"></label>
+        <label>Cargo y dependencia (una línea por renglón)<textarea id="cfgFiCargo" rows="3" placeholder="Directora Distrital (e)&#10;Defensa Pública y Acceso a la Justicia de Lima Centro&#10;Ministerio de Justicia y Derechos Humanos"></textarea></label>
+        <label>Iniciales de quien firma (salen solas del nombre; se pueden corregir)<input type="text" id="cfgFiIniciales" placeholder="ABC"></label>
+      </div>
+      <div class="vista-numeros" aria-live="polite">
+        <div class="chico">Así salen las iniciales al pie de todos los documentos (después de la barra van las de quien lo formula, de su ficha de Personal):</div>
+        <div id="vistaFirmante"></div>
+        <div id="notaFirmante" class="chico"></div>
+      </div>
+      <div class="fila-form"><button class="btn" id="btnGuardarFirmante">Guardar</button></div>
+    </div>
     <div class="caja solo-admin">
       <h3>Carta: No procede (Word del Drive 1)</h3>
-      <p class="ayuda">Se usa en el Drive 1 › "✉ Carta: No procede". No queda en el código de la página. Las frases en cursiva son las mismas de "Documentos de Fono Alegra". El nombre de quien firma sale siempre en MAYÚSCULAS.</p>
+      <p class="ayuda">Se usa en el Drive 1 › "✉ Carta: No procede". No queda en el código de la página. Las frases en cursiva son las mismas de "Documentos de Fono Alegra". Quien firma y las iniciales: caja «Quien firma los documentos».</p>
       <div class="fila-form docs-config">
-        <label>Quién firma · Nombre<input type="text" id="cfgCtFirmante" placeholder="Director/a Distrital"></label>
-        <label>Quién firma · Cargo y dependencia (una línea por renglón)<textarea id="cfgCtCargo" rows="3" placeholder="Director Distrital&#10;Defensa Pública y Acceso a la Justicia de Lima&#10;Ministerio de Justicia y Derechos Humanos"></textarea></label>
         <label>Parte fija del N° de carta (después del año)<input type="text" id="cfgCtSufCarta" placeholder="JUS/DGDPAJ-DDPAJLIMA"></label>
         <label>Parte fija del N° de informe del Coordinador<input type="text" id="cfgCtSufInf" placeholder="DDLC-COOR…"></label>
         <label>Coordinador que emite el informe (como sale en el texto)<input type="text" id="cfgCtCoord" placeholder="Nombres y apellidos"></label>
-        <label>Iniciales fijas del pie (se les suman las de quien descarga)<input type="text" id="cfgCtIniciales" placeholder="ABCD/xyz"></label>
         <label>Enlace de la Mesa de Partes Virtual<input type="text" id="cfgCtEnlace" placeholder="https://…"></label>
         <label>Recuadros del membrete (uno por renglón)<textarea id="cfgCtRecuadros" rows="3"></textarea></label>
         <label>Pie de página: dirección (una línea por renglón)<textarea id="cfgCtPie" rows="3"></textarea></label>
@@ -209,14 +224,11 @@
     </div>
     <div class="caja solo-admin">
       <h3>Memo de asignación (Word del Drive 1)</h3>
-      <p class="ayuda">Se usa en el Drive 1 › casilla Memo de cada fila › "⬇ Memo (Word)". No queda en el código de la página. Las frases en cursiva son las mismas de "Documentos de Fono Alegra"; el membrete (recuadros) es el de "Carta: No procede". Si quién firma queda vacío, se usa el de la carta.</p>
+      <p class="ayuda">Se usa en el Drive 1 › casilla Memo de cada fila › "⬇ Memo (Word)". No queda en el código de la página. Las frases en cursiva son las mismas de "Documentos de Fono Alegra"; el membrete (recuadros) es el de "Carta: No procede". Quien firma y las iniciales: caja «Quien firma los documentos».</p>
       <div class="fila-form docs-config">
         <label>Parte fija del N° de memorándum (después del año)<input type="text" id="cfgMaSufijo" placeholder="JUS/DGDPAJ-DDPAJLIMA"></label>
         <label>Cargo del destinatario: defensores (una línea por renglón)<textarea id="cfgMaCargoDef" rows="3"></textarea></label>
         <label>Cargo del destinatario: Equipo multidisciplinario (una línea por renglón)<textarea id="cfgMaCargoEq" rows="3"></textarea></label>
-        <label>Quién firma · Nombre (como sale en el memo)<input type="text" id="cfgMaFirmante" placeholder="Nombres y apellidos"></label>
-        <label>Quién firma · Cargo y dependencia (una línea por renglón)<textarea id="cfgMaCargo" rows="3" placeholder="Director Distrital&#10;Defensa Pública y Acceso a la Justicia de Lima&#10;Ministerio de Justicia y Derechos Humanos"></textarea></label>
-        <label>Iniciales fijas del pie (se les suman las de quien descarga)<input type="text" id="cfgMaIniciales" placeholder="CMGP"></label>
         <label>Pie de página: dirección (una línea por renglón)<textarea id="cfgMaPie" rows="3"></textarea></label>
       </div>
       <div class="vista-numeros" aria-live="polite">
@@ -227,11 +239,11 @@
     </div>
     <div class="caja solo-admin">
       <h3>Documentos de asignación (oficio y cartas del Drive 1)</h3>
-      <p class="ayuda">Se usa en el Drive 1 › "📄 Documentos": oficio de asignación, carta de asignación y carta "no procede cambio". Quién firma, el membrete y las frases son los de "Carta: No procede" y "Documentos de Fono Alegra". Las <b>sedes</b> (nombre, dirección y horario) están en un solo lugar, junto con los turnos: <a href="turnos.html">Turnos y licencias ↗</a> › ⚙ Administrar › Tipos de turno. La sede de cada defensor se toma de su casilla "Sede" en Defensores (basta que contenga el nombre de la sede).</p>
+      <p class="ayuda">Se usa en el Drive 1 › "📄 Documentos": oficio de asignación, carta de asignación y carta "no procede cambio". Quien firma y las iniciales: caja «Quien firma los documentos». El membrete y las frases son los de "Carta: No procede" y "Documentos de Fono Alegra". Las <b>sedes</b> (nombre, dirección y horario) están en un solo lugar, junto con los turnos: <a href="turnos.html">Turnos y licencias ↗</a> › ⚙ Administrar › Tipos de turno. La sede de cada defensor se toma de su casilla "Sede" en Defensores (basta que contenga el nombre de la sede).</p>
       <div class="fila-form docs-config">
         <label>Parte fija del N° de oficio (después del año)<input type="text" id="cfgDaSufOficio" placeholder="JUS/DGDPAJ-DDPAJLIMA"></label>
         <label>Parte fija del N° de carta (después del año)<input type="text" id="cfgDaSufCarta" placeholder="JUS/DGDPAJ-DDPAJLIMA"></label>
-        <label>Iniciales fijas del pie (se les suman las de quien descarga)<input type="text" id="cfgDaIniciales" placeholder="CMGP/adm"></label>
+        <label>Enlace de la web app para consultar a su abogado (sale en la carta de asignación)<input type="text" id="cfgDaWebApp" placeholder="tinyurl.com/…"></label>
       </div>
       <div class="vista-numeros" aria-live="polite">
         <div class="chico">Así quedarán los números (ejemplo con 123):</div>
@@ -295,12 +307,14 @@
     </div>
     <div class="fila-form" style="margin-bottom:8px">
       <label>Área<select id="filtroAreaDef"><option value="">Todas</option><option>Asistencia Legal</option><option>Defensa de Víctimas</option><option>Equipo multidisciplinario</option></select></label>
-      <label class="interruptor" style="flex-direction:row;padding-bottom:8px"><input type="checkbox" id="verBajas"> Mostrar también los dados de baja</label>
+      <label class="interruptor" style="flex-direction:row;padding-bottom:8px"><input type="checkbox" id="verBajas"> <span id="txtVerBajas">Ver dados de baja (para reactivarlos)</span></label>
+      <label class="interruptor" style="flex-direction:row;padding-bottom:8px"><input type="checkbox" id="verCesados"> Ver cesados</label>
     </div>
     <p class="ayuda">El <b>N°</b> es el orden en que aparece cada defensor en la Agenda dentro de su área: muévelo con ▲ ▼ o escribe el número y presiona Enter (se guarda al instante). Al dar de baja, reactivar o agregar, los números se reacomodan solos sin huecos.</p>
     <p class="ayuda">Cambia lo que necesites en la fila y toca <b>Guardar</b>. Dar de baja no borra su historial: sus casos antiguos siguen mostrando su nombre, pero deja de aparecer en las listas para asignar.</p>
+    <p class="ayuda"><b>Cesado</b> = ya renunció o dejó el Mega Alegra: queda de baja para todo (Agenda, Sugerido, turnos, licencias, listas para asignar) y solo sirve para unir y buscar sus casos históricos del Drive 1. Solo el administrador lo marca o lo quita (si vuelve). Salen con «Ver cesados».</p>
     <div class="tabla-wrap"><table>
-      <thead><tr><th>N°</th><th>Nombre</th><th>Área</th><th>Celular (se muestra)</th><th>Celular personal (privado, solo el administrador)</th><th>Correo</th><th>Sede</th><th title="Cómo se le nombra en oficios y cartas: Defensor o Defensora (Servidor/Servidora en el Equipo)">Trato</th><th>Notas</th><th>Activo</th><th></th></tr></thead>
+      <thead><tr><th>N°</th><th>Nombre</th><th>Área</th><th>Celular (se muestra)</th><th>Celular personal (privado, solo el administrador)</th><th>Correo</th><th>Sede</th><th title="Cómo se le nombra en oficios y cartas: Defensor o Defensora (Servidor/Servidora en el Equipo)">Trato</th><th>Notas</th><th>Activo</th><th class="solo-admin">Cesado</th><th></th></tr></thead>
       <tbody id="cuerpoDef"></tbody>
     </table></div>
   </section>
@@ -458,7 +472,7 @@ function pintarStaff(){
     ? 'Los cambios con interruptor se guardan al instante. <b>Bloqueado</b>: puede entrar y ver, pero no registrar, editar ni borrar. <b>Permiso temporal</b>: un asistente trabaja como abogado hasta la fecha que elijas y se corta solo. Los <b>Drives están cerrados</b> para todos: en cada columna eliges a quién das <b>Ver</b>, <b>Anotar N° de memos, oficios y cartas</b> (Drive 1) o <b>Editar</b>. El permiso temporal de un asistente le abre Drive 1 y Drive 2 como abogado hasta su fecha. <b>Licencias</b> funciona igual: Sin acceso, Ver o Editar (registrar, cambiar y borrar licencias).'
     : 'Como Responsable de Área puedes dar o retirar el <b>permiso temporal</b> a los asistentes para que trabajen como abogado hasta una fecha.';
   $('encPersonal').innerHTML = admin
-    ? `<th>Nombre</th><th>Rol</th><th>Área</th><th>Bloqueado</th><th>Puede autorizar</th><th>Avisos</th><th>Permiso temporal (asistentes)</th>${DRIVES.map(d => `<th>${d[1]}</th>`).join('')}<th>Puede editar estas pestañas</th><th>Licencia (de la página Licencias)</th><th></th>`
+    ? `<th>Nombre</th><th>Rol</th><th>Área</th><th title="Van al pie de memo, oficio y cartas después de las de quien firma (ej. AMP/vcjo). Vacío = salen solas de su nombre.">Iniciales</th><th>Bloqueado</th><th>Puede autorizar</th><th>Avisos</th><th>Permiso temporal (asistentes)</th>${DRIVES.map(d => `<th>${d[1]}</th>`).join('')}<th>Puede editar estas pestañas</th><th>Licencia (de la página Licencias)</th><th></th>`
     : '<th>Nombre</th><th>Rol</th><th>Permiso temporal</th>';
   const lista = admin ? STAFF : STAFF.filter(p => p.rol === 'asistente');
   $('cuerpoPersonal').innerHTML = lista.map(p => {
@@ -500,6 +514,7 @@ function pintarStaff(){
         <option value="abogado" ${p.rol === 'abogado' ? 'selected' : ''}>Abogado</option>
         <option value="asistente" ${p.rol === 'asistente' ? 'selected' : ''}>Asistente</option></select></td>
       <td><input type="text" data-campo="area" data-id="${esc(p.id)}" value="${esc(p.area || '')}"></td>
+      <td><input type="text" data-campo="iniciales" data-id="${esc(p.id)}" value="${esc(p.iniciales || '')}" placeholder="${esc(inicialesDe(p.nombre))}" style="width:70px" aria-label="Iniciales de ${esc(p.nombre || p.id)}">${p.iniciales ? '' : '<span class="chico">De su nombre</span>'}</td>
       <td><label class="interruptor"><input type="checkbox" data-bool="bloqueado" data-id="${esc(p.id)}" ${p.bloqueado ? 'checked' : ''} ${soyYo ? 'disabled' : ''}> ${p.bloqueado ? 'Sí' : 'No'}</label></td>
       <td><label class="interruptor"><input type="checkbox" data-bool="puedeAutorizar" data-id="${esc(p.id)}" ${p.puedeAutorizar || p.esAdmin ? 'checked' : ''} ${soyYo ? 'disabled' : ''}> ${p.puedeAutorizar || p.esAdmin ? 'Sí' : 'No'}</label></td>
       <td><label class="interruptor"><input type="checkbox" data-bool="avisos" data-id="${esc(p.id)}" ${p.avisos !== false ? 'checked' : ''}> ${p.avisos !== false ? 'Encendidos' : 'Apagados'}</label></td>
@@ -587,6 +602,12 @@ $('cuerpoPersonal').addEventListener('change', e => {
     if (t.checked) permisos[t.dataset.permiso] = 'editar'; else delete permisos[t.dataset.permiso];
     cambiarStaff(id, { permisos }, (t.checked ? 'Dio' : 'Quitó') + ' permiso de edición: ' + t.dataset.permiso);
   } else if (t.dataset.campo){
+    // Iniciales: en minúsculas; vacío = se quitan y salen solas de su nombre
+    if (t.dataset.campo === 'iniciales'){
+      const v = t.value.trim().toLowerCase().replace(/[^a-zñ]/g, '');
+      cambiarStaff(id, { iniciales: v || deleteField() }, v ? 'Cambió sus iniciales a ' + v : 'Quitó sus iniciales (salen de su nombre)');
+      return;
+    }
     const v = t.dataset.campo === 'area' ? t.value.trim() : t.value;
     cambiarStaff(id, { [t.dataset.campo]: v }, 'Cambió ' + t.dataset.campo);
   }
@@ -670,7 +691,7 @@ $('btnGuardarConteos').onclick = async () => {
 
 // ---------- Documentos de Fono Alegra: datos del memo y del informe (solo el administrador) ----------
 // Nombres, cargos, correo y números no van en el código (el repositorio es público): se guardan en configuracion/documentosFono.
-const DOCS_CAMPOS = [['cfgInfNombre', 'informeDestNombre'], ['cfgInfCargo', 'informeDestCargo'], ['cfgInfDep', 'informeDestDependencia'], ['cfgMemoNombre', 'memoDestNombre'], ['cfgMemoCargo', 'memoDestCargo'], ['cfgMemoDep', 'memoDestDependencia'], ['cfgCorreo', 'correo'], ['cfgReferencia', 'referencia'], ['cfgSufInf', 'sufijoInforme'], ['cfgSufProp', 'sufijoInformePropio'], ['cfgSufMemo', 'sufijoMemo'], ['cfgFraseAnio', 'fraseAnio'], ['cfgFraseDecenio', 'fraseDecenio']];
+const DOCS_CAMPOS = [['cfgInfNombre', 'informeDestNombre'], ['cfgInfCargo', 'informeDestCargo'], ['cfgInfDep', 'informeDestDependencia'], ['cfgMemoNombre', 'memoDestNombre'], ['cfgMemoCargo', 'memoDestCargo'], ['cfgMemoDep', 'memoDestDependencia'], ['cfgCorreo', 'correo'], ['cfgReferencia', 'referencia'], ['cfgSufInf', 'sufijoInforme'], ['cfgSufProp', 'sufijoInformePropio'], ['cfgInfFirmaCargo', 'informeFirmaCargo'], ['cfgFraseAnio', 'fraseAnio'], ['cfgFraseDecenio', 'fraseDecenio']];
 const DOCS_INICIALES = {
   fraseAnio: 'Año de la Esperanza y el Fortalecimiento de la Democracia',
   fraseDecenio: 'Decenio de la igualdad de oportunidades para mujeres y hombres',
@@ -709,9 +730,62 @@ $('btnGuardarDocs').onclick = async () => {
   } catch (e){ error(e); }
 };
 
+// ---------- Iniciales (pie de memo, oficio y cartas) ----------
+// Mismo cálculo que el Drive 1: primera letra de cada palabra, sin tildes ni de/del/la/las/los/y.
+// Quien firma: en MAYÚSCULAS (NOMBRE SEGUNDO APELLIDO → NSA). Personal: en minúsculas, desde su ficha (APELLIDO OTRO, Nombre → aon).
+const CONECTORES_INI = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'da', 'van', 'von']);
+const inicialesDe = n => String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-zñ\s]/g, ' ')
+  .split(/\s+/).filter(p => p && !CONECTORES_INI.has(p)).map(p => p[0]).join('');
+
+// ---------- Quien firma los documentos: UN solo lugar (configuracion/firmante, solo el administrador) ----------
+// Lo leen el memo, el oficio y las tres cartas del Drive 1 y el memo de Fono Alegra del Drive 3.
+// Antes estaba repetido en «Memo de asignación» y «Carta: No procede» (y las iniciales fijas en tres cajas): al guardar aquí se quitan de allí.
+let firmanteCfg = null, inicialesTocadas = false;
+async function cargarFirmante(){
+  try { const s = await getDoc(doc(db, 'configuracion', 'firmante')); firmanteCfg = s.exists() ? s.data() : null; }
+  catch (e){ console.error(e); firmanteCfg = null; }
+  // Primera vez: se trae lo que había en las cajas antiguas (para no empezar vacío); se guarda solo al tocar «Guardar»
+  const v = firmanteCfg || { nombre: memoCfg.firmanteNombre || cartaCfg.firmanteNombre || '', cargo: memoCfg.firmanteCargo || cartaCfg.firmanteCargo || '', iniciales: '' };
+  $('cfgFiNombre').value = v.nombre || '';
+  $('cfgFiCargo').value = v.cargo || '';
+  $('cfgFiIniciales').value = v.iniciales || inicialesDe(v.nombre).toUpperCase();
+  inicialesTocadas = !!v.iniciales;
+  $('notaFirmante').innerHTML = firmanteCfg ? '' : '<b style="color:#A10C1A">Aún no está guardado:</b> se tomó de las cajas antiguas. Revísalo y toca «Guardar».';
+  vistaFirmante();
+}
+function vistaFirmante(){
+  const ini = $('cfgFiIniciales').value.trim() || '[INICIALES]';
+  const mias = yo ? (yo.iniciales || inicialesDe(yo.nombre)) : '';
+  $('vistaFirmante').textContent = ini + '/' + (mias || 'abc') + '   (ejemplo con tus iniciales; cada persona sale con las suyas)';
+}
+$('cfgFiNombre').addEventListener('input', () => { if (!inicialesTocadas) $('cfgFiIniciales').value = inicialesDe($('cfgFiNombre').value).toUpperCase(); vistaFirmante(); });
+$('cfgFiIniciales').addEventListener('input', () => { inicialesTocadas = !!$('cfgFiIniciales').value.trim(); vistaFirmante(); });
+$('btnGuardarFirmante').onclick = async () => {
+  const nuevo = { nombre: $('cfgFiNombre').value.trim(), cargo: $('cfgFiCargo').value.split('\n').map(x => x.trim()).filter(Boolean).join('\n'),
+    iniciales: $('cfgFiIniciales').value.trim().toUpperCase() || inicialesDe($('cfgFiNombre').value).toUpperCase() };
+  if (!nuevo.nombre || !nuevo.cargo){ avisar('Escribe el nombre y el cargo de quien firma.'); return; }
+  const antes = firmanteCfg ? { nombre: firmanteCfg.nombre || '', cargo: firmanteCfg.cargo || '', iniciales: firmanteCfg.iniciales || '' } : {};
+  try {
+    // En un solo paso: se guarda aquí y se quita lo repetido de las cajas antiguas
+    const b = writeBatch(db);
+    b.set(doc(db, 'configuracion', 'firmante'), { ...nuevo, actualizadoPor: yo.correo, actualizadoEn: new Date().toISOString() });
+    const quitar = { firmanteNombre: deleteField(), firmanteCargo: deleteField(), inicialesFijas: deleteField() };
+    b.set(doc(db, 'configuracion', 'memoAsignacion'), quitar, { merge: true });
+    b.set(doc(db, 'configuracion', 'cartaNoProcede'), quitar, { merge: true });
+    b.set(doc(db, 'configuracion', 'documentosAsignacion'), { inicialesFijas: deleteField() }, { merge: true });
+    await b.commit();
+    await registrarCambio('Cambió quien firma los documentos', 'configuracion', 'firmante', antes, nuevo);
+    firmanteCfg = nuevo; inicialesTocadas = true;
+    ['firmanteNombre', 'firmanteCargo', 'inicialesFijas'].forEach(k => { delete memoCfg[k]; delete cartaCfg[k]; });
+    $('cfgFiIniciales').value = nuevo.iniciales; $('notaFirmante').innerHTML = '';
+    avisar('Guardado. Memo, oficio y cartas del Drive 1 y el memo de Fono Alegra lo usan en la próxima descarga.', 6000);
+  } catch (e){ error(e); }
+};
+
 // ---------- Carta "No procede" del Drive 1 (solo el administrador) ----------
 // Quién firma, partes fijas de los N°, Coordinador, iniciales, enlace y membrete: en configuracion/cartaNoProcede (nunca en el código).
-const CARTA_CAMPOS = [['cfgCtFirmante', 'firmanteNombre'], ['cfgCtCargo', 'firmanteCargo'], ['cfgCtSufCarta', 'sufijoCarta'], ['cfgCtSufInf', 'sufijoInforme'], ['cfgCtCoord', 'coordinadorNombre'], ['cfgCtIniciales', 'inicialesFijas'], ['cfgCtEnlace', 'enlaceMesaPartes']];
+// Quien firma e iniciales ya no van aquí: caja «Quien firma los documentos» (configuracion/firmante)
+const CARTA_CAMPOS = [['cfgCtSufCarta', 'sufijoCarta'], ['cfgCtSufInf', 'sufijoInforme'], ['cfgCtCoord', 'coordinadorNombre'], ['cfgCtEnlace', 'enlaceMesaPartes']];
 const CARTA_INICIAL = {
   recuadros: DOCS_INICIALES.recuadrosMemo,
   pie: ['Jr. Carabaya N° 831, Oficina N° 501 - Cercado de Lima', 'Teléfono: 428-5769', 'www.minjus.gob.pe']
@@ -748,7 +822,7 @@ $('btnGuardarCarta').onclick = async () => {
 
 // ---------- Memo de ASIGNACIÓN DE CASO del Drive 1 (solo el administrador) ----------
 // Parte fija del N°, cargo del destinatario, quién firma, iniciales y pie: en configuracion/memoAsignacion (nunca en el código).
-const MEMO_CAMPOS = [['cfgMaSufijo', 'sufijoMemo'], ['cfgMaFirmante', 'firmanteNombre'], ['cfgMaCargo', 'firmanteCargo'], ['cfgMaIniciales', 'inicialesFijas']];
+const MEMO_CAMPOS = [['cfgMaSufijo', 'sufijoMemo']];
 const MEMO_INICIAL = {
   sufijoMemo: 'JUS/DGDPAJ-DDPAJLIMA',
   cargoDefensor: ['Defensor(a) Público(a) del Mega Alegra', 'Dirección Distrital de Lima Centro', 'Defensa Pública y Acceso a la Justicia'],
@@ -759,8 +833,7 @@ let memoCfg = {};
 async function cargarMemoAsig(){
   try { const s = await getDoc(doc(db, 'configuracion', 'memoAsignacion')); memoCfg = s.exists() ? s.data() : {}; }
   catch (e){ console.error(e); memoCfg = {}; }
-  // Si aún no se guardó, quién firma se copia de la carta "No procede"
-  const v = { ...MEMO_INICIAL, firmanteNombre: cartaCfg.firmanteNombre || '', firmanteCargo: cartaCfg.firmanteCargo || '', ...memoCfg };
+  const v = { ...MEMO_INICIAL, ...memoCfg };
   MEMO_CAMPOS.forEach(([id, k]) => $(id).value = v[k] || '');
   $('cfgMaCargoDef').value = (v.cargoDefensor || []).join('\n');
   $('cfgMaCargoEq').value = (v.cargoEquipo || []).join('\n');
@@ -787,9 +860,9 @@ $('btnGuardarMemoAsig').onclick = async () => {
 
 // ---------- Oficio y cartas de asignación del Drive 1 (solo el administrador) ----------
 // Partes fijas de los N°, iniciales y sedes (dirección y horario): en configuracion/documentosAsignacion (nunca en el código).
-const DA_CAMPOS = [['cfgDaSufOficio', 'sufijoOficio'], ['cfgDaSufCarta', 'sufijoCarta'], ['cfgDaIniciales', 'inicialesFijas']];
+const DA_CAMPOS = [['cfgDaSufOficio', 'sufijoOficio'], ['cfgDaSufCarta', 'sufijoCarta'], ['cfgDaWebApp', 'enlaceWebApp']];
 const DA_INICIAL = {
-  sufijoOficio: 'JUS/DGDPAJ-DDPAJLIMA', sufijoCarta: 'JUS/DGDPAJ-DDPAJLIMA', inicialesFijas: ''
+  sufijoOficio: 'JUS/DGDPAJ-DDPAJLIMA', sufijoCarta: 'JUS/DGDPAJ-DDPAJLIMA', enlaceWebApp: 'tinyurl.com/limacentro-alegra'
 };
 let daCfg = {};
 async function cargarDocsAsig(){
@@ -819,10 +892,10 @@ $('btnGuardarDocsAsig').onclick = async () => {
 // Vista previa del número completo (mismo armado que el Drive 3)
 function vistaNumeros(){
   const anio = new Date().getFullYear(), suf = id => $(id).value.trim();
-  $('vistaNumMemo').textContent = 'MEMORANDUM N° 123-' + anio + (suf('cfgSufMemo') ? '-' + suf('cfgSufMemo') : '');
-  $('vistaNumInforme').textContent = 'INFORME Nro. 123-' + anio + (suf('cfgSufInf') ? '-' + suf('cfgSufInf') : '') + '//INFORME NRO. N° 45-' + anio + (suf('cfgSufProp') ? '-' + suf('cfgSufProp') : '');
+  $('vistaNumMemo').textContent = 'MEMORANDUM N° 123-' + anio + (memoCfg && memoCfg.sufijoMemo ? '-' + memoCfg.sufijoMemo : ' (parte fija de «Memo de asignación»)');
+  $('vistaNumInforme').textContent = 'INFORME USUARIO NRO. 45-' + anio + (suf('cfgSufProp') ? '-' + suf('cfgSufProp') : '') + ' // INFORME NRO. 123-' + anio + (suf('cfgSufInf') ? '-' + suf('cfgSufInf') : '');
 }
-['cfgSufMemo', 'cfgSufInf', 'cfgSufProp'].forEach(id => $(id).addEventListener('input', vistaNumeros));
+['cfgSufInf', 'cfgSufProp'].forEach(id => $(id).addEventListener('input', vistaNumeros));
 
 // ---------- Restos sin caso (solo el administrador) ----------
 // Asignaciones anteriores al 26/09/2026 (cuando la Agenda empezó a crear su fila en el Drive 1) sin fila en el Drive 1 son legítimas: se cuentan aparte y no se tocan.
@@ -1156,7 +1229,11 @@ $('btnSeparar').onclick = async () => {
 const CAMPOS_DEF = ['nombre', 'celular', 'celularPersonal', 'correo', 'sede', 'notas'];
 function pintarDefs(){
   const area = $('filtroAreaDef').value, bajas = $('verBajas').checked;
-  const lista = DEFS.filter(d => (!area || d.area === area) && (bajas || d.activo !== false));
+  // Cesados: solo con «Ver cesados»; los dados de baja (no cesados), con «Mostrar también los dados de baja»
+  const cesados = $('verCesados').checked;
+  const nBajas = DEFS.filter(d => d.activo === false && d.cesado !== true && (!area || d.area === area)).length;
+  $('txtVerBajas').textContent = 'Ver dados de baja (' + nBajas + ') para reactivarlos';
+  const lista = DEFS.filter(d => (!area || d.area === area) && (d.cesado === true ? cesados : (bajas || d.activo !== false)));
   const celdaOrden = d => {
     if (d.activo === false) return '<td>—</td>';
     const del = activosDelArea(d.area), pos = del.indexOf(d) + 1, nom = esc(d.nombre || d.id);
@@ -1168,13 +1245,14 @@ function pintarDefs(){
   $('cuerpoDef').innerHTML = lista.map(d => `<tr class="${d.activo === false ? 'inactivo' : ''}" data-fila="${esc(d.id)}">
       ${celdaOrden(d)}
       ${['nombre'].map(c => `<td class="nombre"><input type="text" data-def="${c}" value="${esc(d[c] || '')}"></td>`).join('')}
-      <td>${esc(d.area || '')}</td>
+      <td>${esc(d.area || '')}${d.cesado === true ? '<span class="etiqueta-cesado">CESADO</span>' : ''}</td>
       ${['celular', 'celularPersonal', 'correo', 'sede'].map(c => `<td><input type="text" data-def="${c}" value="${esc(c === 'celularPersonal' ? celularPersonalDe(d) : d[c] || '')}" style="min-width:${c === 'sede' ? 260 : 140}px"></td>`).join('')}
-      <td><select data-def="trato" aria-label="Trato de ${esc(d.nombre || d.id)}" class="${d.trato ? '' : 'falta-trato'}">${['', 'M', 'F'].map(v => `<option value="${v}" ${(d.trato || '') === v ? 'selected' : ''}>${v === 'M' ? 'Defensor / Servidor' : v === 'F' ? 'Defensora / Servidora' : '— elegir —'}</option>`).join('')}</select></td>
+      <td><select data-def="trato" aria-label="Trato de ${esc(d.nombre || d.id)}" class="${d.trato ? '' : 'falta-trato'}">${['', 'M', 'F'].map(v => `<option value="${v}" ${(d.trato || '') === v ? 'selected' : ''}>${v === 'M' ? (d.area === 'Equipo multidisciplinario' ? 'Servidor' : 'Defensor Público') : v === 'F' ? (d.area === 'Equipo multidisciplinario' ? 'Servidora' : 'Defensora Pública') : '— elegir —'}</option>`).join('')}</select></td>
       <td><input type="text" data-def="notas" value="${esc(d.notas || '')}" style="min-width:140px"></td>
-      <td><label class="interruptor"><input type="checkbox" data-activo ${d.activo !== false ? 'checked' : ''}> ${d.activo !== false ? 'Sí' : 'De baja'}</label></td>
+      <td><label class="interruptor"><input type="checkbox" data-activo ${d.activo !== false ? 'checked' : ''} ${d.cesado === true ? 'disabled title="Está cesado: primero quítale «Cesado»"' : ''}> ${d.activo !== false ? 'Sí' : d.cesado === true ? 'Cesado' : 'De baja'}</label>${d.activo === false && d.cesado !== true ? ' <button class="btn chico" data-reactivar>Reactivar</button>' : ''}</td>
+      ${esAdmin() ? `<td data-celda-cesado>${d.cesado === true ? `<span class="chico">desde ${esc((d.cesadoDesde || '').split('-').reverse().join('/'))}</span><button class="btn chico" data-cesado="quitar">Quitar cesado</button>` : '<button class="btn chico" data-cesado="marcar">Marcar cesado</button>'}</td>` : ''}
       <td><button class="btn chico" data-guardar-def disabled>Guardar</button></td>
-    </tr>`).join('') || '<tr><td colspan="11" class="vacio">No hay defensores para mostrar.</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="12" class="vacio">No hay defensores para mostrar.</td></tr>';
 }
 // ---------- Completar Trato (Defensor / Defensora): solo el administrador, solo los activos que no lo tienen ----------
 // No se adivina por el nombre: lo elige el administrador. Un toque guarda al instante (con Registro de cambios).
@@ -1209,6 +1287,44 @@ $('listaTrato').addEventListener('click', async e => {
 });
 $('filtroAreaDef').onchange = pintarDefs;
 $('verBajas').onchange = pintarDefs;
+$('verCesados').onchange = pintarDefs;
+// "Reactivar" = lo mismo que marcar la casilla Activo (vuelve al final del orden de su área)
+$('cuerpoDef').addEventListener('click', e => {
+  const b = e.target.closest('[data-reactivar]'); if (!b) return;
+  const c = b.closest('td').querySelector('[data-activo]');
+  c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true }));
+});
+// Cesado (solo el administrador): queda de baja para todo y fuera del orden; quitarlo lo deja «De baja» (se reactiva aparte si vuelve)
+$('cuerpoDef').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cesado], [data-cesado-si], [data-cesado-no]'); if (!b || !esAdmin()) return;
+  const celda = b.closest('[data-celda-cesado]'), id = b.closest('tr').dataset.fila, d = DEFS.find(x => x.id === id);
+  if (b.dataset.cesadoNo !== undefined){ pintarDefs(); return; }
+  if (b.dataset.cesado){
+    const marcar = b.dataset.cesado === 'marcar';
+    celda.innerHTML = `<span class="chico">${marcar ? '¿Marcar como cesado? Sale de todas las listas y del orden.' : '¿Quitar «cesado»? Quedará «De baja»; si vuelve, reactívalo con Activo.'}</span>
+      <button class="btn chico" data-cesado-si="${marcar ? 'marcar' : 'quitar'}">Sí</button> <button class="btn chico" data-cesado-no>No</button>`;
+    return;
+  }
+  const marcar = b.dataset.cesadoSi === 'marcar';
+  b.disabled = true;
+  try {
+    const lote = writeBatch(db), ahora = new Date().toISOString();
+    let mov = null;
+    if (marcar){
+      const n = new Date(), hoy = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); // fecha de Lima, no la de Greenwich
+      lote.update(doc(db, 'defensores', id), { cesado: true, cesadoDesde: hoy, activo: false, orden: deleteField(), actualizadoEn: ahora });
+      if (d.activo !== false) mov = reacomodar(lote, activosDelArea(d.area).filter(x => x.id !== id));
+    } else lote.update(doc(db, 'defensores', id), { cesado: false, cesadoDesde: deleteField(), actualizadoEn: ahora });
+    await lote.commit();
+    await registrarCambio(marcar ? 'Marcó como cesado' : 'Quitó «cesado»', 'defensores', id,
+      { cesado: d.cesado === true, activo: d.activo !== false }, { cesado: marcar, activo: false });
+    if (mov) await anotarReacomodo(d.area, mov, id);
+    // Al quitar «cesado» queda De baja: se abre esa lista para que se vea y se pueda reactivar
+    if (!marcar) $('verBajas').checked = true;
+    avisar(marcar ? d.nombre + ' quedó como cesado.' : d.nombre + ' ya no está cesado: queda «De baja». Si vuelve a trabajar, toca «Reactivar».', 7000);
+  } catch (err){ error(err); }
+  await cargarDefs();
+});
 $('cuerpoDef').addEventListener('input', e => {
   const fila = e.target.closest('tr'); if (!fila || !e.target.dataset.def) return;
   e.target.classList.add('cambiado');
@@ -1390,7 +1506,7 @@ onAuthStateChanged(auth, async user => {
     if (!esAdmin()) document.querySelectorAll('.solo-admin').forEach(x => x.hidden = true);
     $('subtitulo').textContent = esAdmin() ? 'Quién puede registrar, editar y ver cada sección' : 'Permiso temporal para asistentes';
     await cargarStaff();
-    if (esAdmin()){ await cargarConteos(); await cargarDocsFono(); await cargarCarta(); await cargarMemoAsig(); await cargarDocsAsig(); }
+    if (esAdmin()){ await cargarConteos(); await cargarDocsFono(); await cargarCarta(); await cargarMemoAsig(); await cargarDocsAsig(); await cargarFirmante(); }
   } catch (e){ console.error(e); $('msgLogin').textContent = 'No se pudo cargar tu acceso (' + (e.code || e.message) + ').'; $('cargandoSesion').hidden = true; $('cajaLogin').hidden = false; }
 });
 </script>

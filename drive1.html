@@ -114,6 +114,10 @@
   .corregido-docs button{margin-left:6px}
   #fondoDocs .falta-doc{background:#FFF3B0 !important;border-color:#C9A227 !important}
   #fondoDocs .doc-bloque h3{margin:0 0 8px;font-size:15px}
+  .etiqueta-historico{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#4A4038;background:#ECE6DC;border:1px solid #C9BFB1;border-radius:6px;padding:1px 6px;width:max-content}
+  .tabla-bq tr.ya td{background:#F3F1EC;color:var(--gris)}
+  .tabla-bq tr.aviso-hi td{background:#FFF8E8}
+  .tabla-bq td .aviso-hi{display:block;font-size:11px;font-weight:700;color:#9A5B00}
   .chip-no-procede{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:#fff;background:#6B5E57;border-radius:5px;padding:1px 6px;vertical-align:middle;white-space:nowrap}
   .bloqueado .celda-num-doc input{pointer-events:none;background:#F1EEE8;border-color:#D9D2C5}
 
@@ -184,6 +188,12 @@
   .caja-dil .num-dil{font-size:12px;font-weight:800;color:var(--gris);margin-top:8px}
   .quitar-dil{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;color:var(--tinta);font-weight:700;cursor:pointer}
   .quitar-dil:hover{border-color:var(--rojo);color:var(--rojo-oscuro)}
+  /* Choque de diligencias: el mismo abogado con otra a menos de 35 minutos */
+  .aviso-choque{margin-top:8px;border:1.5px solid var(--rojo);background:#FBEEEC;border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--tinta)}
+  .aviso-choque .tit-choque{font-weight:800;color:var(--rojo-oscuro);margin-bottom:2px}
+  .aviso-choque .item-choque{margin-top:6px}
+  .aviso-choque .libres{margin-top:3px}
+  .aviso-choque .sug-choque{font-weight:800;color:var(--azul)}
   .btn-agregar-dil{margin-top:4px;padding:8px 12px;border-radius:8px;border:1.5px dashed var(--azul);background:#fff;color:var(--azul);font-weight:700;font-size:13px;cursor:pointer}
   /* Reasignación en bloque */
   .modal.ancha{max-width:1040px}
@@ -381,6 +391,7 @@
       <button class="btn-blanco solo-abogado" id="btnBloque">🔁 Reasignación en bloque</button>
       <button class="btn-blanco solo-proyecta" id="btnCarta">✉ Carta: No procede</button>
       <button class="btn-blanco" id="btnAbrirDescarga">⬇ Descargar por fechas</button>
+      <button class="btn-blanco" id="btnHistorico" hidden>⬆ Importar histórico</button>
     </div>
     <div class="fila-controles" id="panelDescarga" hidden>
       <label style="font-size:13px">Desde <input type="date" id="descDesde" style="font:inherit;padding:5px 8px;border-radius:6px;border:none"></label>
@@ -643,6 +654,7 @@
       <label class="campo">Diligencias o audiencias</label>
       <div id="listaDiligencias"></div>
       <button type="button" class="btn-agregar-dil" id="btnAgregarDil">+ Agregar diligencia</button>
+      <div class="aviso-choque" id="avisoChoque" role="status" hidden></div>
     </div>
 
     <div class="bloque">
@@ -880,11 +892,11 @@
         <div class="ancho"><label class="campo" for="dcMateria">Materia / delito</label><select id="dcMateria"></select>
           <input type="text" id="dcMateriaOtra" class="may" placeholder="¿Cuál?" style="margin-top:6px" autocomplete="off" hidden><div class="ayuda">Si corriges el nombre o la materia, vale solo para los documentos: la fila queda marcada para que el abogado corrija el caso con ✎ Editar.</div></div>
         <div class="ancho"><label class="campo" for="dcAbogado" id="dcAbogadoEtiqueta">Abogado/a asignado/a <span class="obl">*</span></label><input type="text" id="dcAbogado" autocomplete="off"></div>
-        <div><label class="campo" for="dcTrato">Se le nombra como <span class="obl">*</span></label><select id="dcTrato"><option value="">— elegir —</option><option value="M">Defensor (Servidor)</option><option value="F">Defensora (Servidora)</option></select></div>
+        <div><label class="campo" for="dcTrato">Se le nombra como <span class="obl">*</span></label><select id="dcTrato"><option value="">— elegir —</option><option value="M">Defensor Público</option><option value="F">Defensora Pública</option></select></div>
         <div><label class="campo" for="dcCelular">Celular del abogado/a</label><input type="text" id="dcCelular" autocomplete="off"></div>
         <div class="ancho"><label class="campo" for="dcCorreo">Correo del abogado/a</label><input type="text" id="dcCorreo" autocomplete="off"></div>
         <div class="ancho" id="dcBloqueAnterior" hidden><label class="campo" for="dcAnterior">Abogado/a anterior (quien deja el caso) <span class="obl">*</span></label><input type="text" id="dcAnterior" autocomplete="off">
-          <select id="dcTratoAnterior" style="margin-top:6px" aria-label="Cómo se nombra al abogado/a anterior"><option value="">— Defensor o Defensora —</option><option value="M">Defensor</option><option value="F">Defensora</option></select></div>
+          <select id="dcTratoAnterior" style="margin-top:6px" aria-label="Cómo se nombra al abogado/a anterior"><option value="">— Defensor o Defensora —</option><option value="M">Defensor Público</option><option value="F">Defensora Pública</option></select></div>
         <div class="ancho"><label class="campo" for="dcReferencia">Referencia (documento recibido)</label><input type="text" id="dcReferencia" class="may" autocomplete="off"></div>
         <div><label class="campo" for="dcFechaSolicitud">Fecha de la solicitud o del documento recibido</label><input type="date" id="dcFechaSolicitud"></div>
         <div><label class="campo" for="dcExp">Expediente / carpeta</label><input type="text" id="dcExp" class="may" autocomplete="off"></div>
@@ -935,6 +947,33 @@
       <button class="btn-cancelar" data-cerrar-modal>Cerrar</button>
       <button class="btn-principal" id="maDescargar">⬇ Memo (Word)</button>
     </div>
+  </div>
+</div>
+
+<!-- Importar histórico: el Excel antiguo del Drive 1 (una pestaña por año), solo el administrador -->
+<div class="fondo-modal" id="fondoHistorico" hidden>
+  <div class="modal ancha" role="dialog" aria-labelledby="tituloHistorico">
+    <button type="button" class="btn-x" data-cerrar-modal aria-label="Cerrar">✕</button>
+    <h2 id="tituloHistorico">Importar histórico</h2>
+    <p class="sub">Carga una pestaña del Excel antiguo del Drive 1 como filas HISTÓRICAS: no crean avisos (memo, oficio, carta, plazo ni supervisión), no suman en la Agenda y no crean filas en otros drives. Nada se guarda hasta que confirmes. Del Excel no se guardan teléfonos ni correos (tampoco los del representante).</p>
+    <div class="opciones" id="optVistaHist">
+      <div class="opcion activo" data-v="nueva">Nueva carga</div>
+      <div class="opcion" data-v="hechas">Cargas hechas (deshacer)</div>
+    </div>
+    <div id="hiNueva">
+      <div class="rejilla" style="margin-top:10px">
+        <div>
+          <label class="campo" for="hiArchivo">Excel del Drive 1</label>
+          <input type="file" id="hiArchivo" accept=".xlsx,.xls">
+        </div>
+        <div>
+          <label class="campo" for="hiHoja">Pestaña (año)</label>
+          <select id="hiHoja" disabled><option value="">— Primero elige el Excel —</option></select>
+        </div>
+      </div>
+      <div id="hiResultado"></div>
+    </div>
+    <div id="hiHechas" hidden></div>
   </div>
 </div>
 
@@ -1193,6 +1232,7 @@ function faltaProyectar(r){
 
 let usuario = null;
 let DEFENSORES = []; // todas las áreas
+let CESADOS = [];    // ya renunciaron: no se les asigna nada; sirven para mostrar y editar sus filas antiguas
 const cache = new Map(); // id -> registro (año elegido + todos los años si ya se cargaron)
 let anioElegido = Number(hoyIso().slice(0, 4));
 let todosCargados = false, cargandoTodos = null;
@@ -1397,12 +1437,12 @@ function pintar(){
     return `<tr id="fila-${r.id}" class="${clases.join(' ')}">
       <td class="num">${num[r.id] || ''}</td>
       <td class="solo-abogado">${acciones}</td>
-      <td>${celdaFecha}${prioridad}${r.porCompletar ? '<span class="etiqueta-completar">Por completar</span>' : ''}</td>
+      <td>${celdaFecha}${prioridad}${r.porCompletar ? '<span class="etiqueta-completar">Por completar</span>' : ''}${r.historico ? `<span class="etiqueta-historico" title="Cargado del Excel antiguo (pestaña ${esc(r.cargaHoja || '')}, fila ${esc(r.cargaFila || '')})">HISTÓRICO</span>` : ''}</td>
       <td>${esc(r.origen) || (r.turno ? '<span class="falta">Falta el medio</span>' : '')}${r.turno ? `<span class="chico">${esc(r.turno)}</span>` : ''}</td>
       <td>${esc(r.codigo)}${tipo}</td>
       <td>${esc(r.numDoc)}</td>
       <td>${esc(r.usuario) || (r.porCompletar ? '<span class="falta">Falta</span>' : '')}${cartaNoProcedeDe(r) ? `<span class="chip-no-procede" title="${esc(cartaNoProcedeDe(r))}">NO PROCEDE</span>` : ''}${marcaDe(r, 'noCambio') ? `<span class="chip-no-procede" title="${esc(marcaDe(r, 'noCambio'))}">NO PROCEDE CAMBIO · continúa</span>` : ''}${marcaCorreccionDocs(r)}</td>
-      <td>${r.abogadoActualNombre ? esc(r.abogadoActualNombre) + `<span class="chico">Antes: ${esc(r.abogadoNombre)}</span>` : esc(r.abogadoNombre)}${r.apoyoNombre ? ` <span class="apoya">(Le apoya: ${esc(r.apoyoNombre)})</span>` : ''}</td>
+      <td>${r.abogadoActualNombre ? esc(r.abogadoActualNombre) + `<span class="chico">Antes: ${esc(r.abogadoNombre)}</span>` : esc(r.abogadoNombre)}${r.apoyoNombre ? ` <span class="apoya">(Le apoya: ${esc(r.apoyoNombre)})</span>` : ''}${r.historico && !r.abogadoId && r.abogadoNombre && !r.abogadoActualNombre ? '<span class="chico">(no está en Defensores)</span>' : ''}${r.corregidoDeNombre ? '<span class="chico">Corregido de: ' + esc(r.corregidoDeNombre) + '</span>' : ''}${!r.abogadoActualNombre && r.abogadoId && CESADOS.some(d => d.id === r.abogadoId) ? '<span class="chico">(cesado)</span>' : ''}</td>
       <td>${esc(r.apoyoNombre ? r.apoyoCelular : r.abogadoActualNombre ? r.abogadoActualCelular : r.abogadoCelular)}</td>
       <td>${esc(r.apoyoNombre ? r.apoyoCorreo : r.abogadoActualNombre ? r.abogadoActualCorreo : r.abogadoCorreo)}</td>
       <td>${esc(r.materia)}${detalleInforme}</td>
@@ -1475,6 +1515,10 @@ async function guardarNumDoc(id, campo, texto){
 const CONECTORES = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'da', 'van', 'von']);
 function inicialesDe(nombre){
   return norm(nombre).replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(p => p && !CONECTORES.has(p)).map(p => p[0]).join('');
+}
+// Iniciales al pie de memo, oficio y las tres cartas (todas iguales): las de quien firma + "/" + las de quien formula (ej. AMP/vcjo)
+function siglasPie(cfg, mias = usuario && usuario.iniciales){
+  return [cfg.inicialesFirma, String(mias || '').trim()].filter(Boolean).join('/');
 }
 // Plazo de informe para el memo: "5 DÍAS HÁBILES (vence el 22/10/2026 a las 17:00)", "48 HORAS (vence el …)" o "HASTA EL … A LAS …"
 function textoPlazoMemo(r){
@@ -1783,7 +1827,11 @@ function agregarDiligencia(d = {}){
   numerarDiligencias();
   return caja;
 }
-function ponerDiligencias(lista){ $('listaDiligencias').innerHTML = ''; (lista || []).forEach(d => agregarDiligencia(d)); }
+function ponerDiligencias(lista){
+  $('listaDiligencias').innerHTML = ''; (lista || []).forEach(d => agregarDiligencia(d));
+  // Formulario recién abierto: se vuelven a leer las diligencias y se revisa el choque cuando ya está puesto el abogado
+  FILAS_CON_DIL.clear(); setTimeout(revisarChoques, 0);
+}
 function leerDiligencias(){
   return [...$('listaDiligencias').querySelectorAll('.caja-dil')].map(c => {
     const v = k => c.querySelector(`[data-dil="${k}"]`).value.trim();
@@ -1801,8 +1849,88 @@ $('listaDiligencias').addEventListener('change', e => {
 });
 $('listaDiligencias').addEventListener('click', e => {
   const x = e.target.closest('.quitar-dil'); if (!x) return;
-  x.closest('.caja-dil').remove(); numerarDiligencias();
+  x.closest('.caja-dil').remove(); numerarDiligencias(); revisarChoques();
 });
+// ---------- Aviso de choque de diligencias ----------
+// Cada diligencia ocupa 35 minutos desde su hora de inicio: choca si el mismo abogado tiene otra ese día que empieza
+// a menos de 35 minutos (el mismo día no basta). Cuenta quien atiende: el que apoya, si hay; si no, el abogado actual.
+// Solo avisa (se puede guardar igual) y muestra quiénes del área están libres a esa hora, sin los de licencia ese día.
+// Sugerido: el libre con menos diligencias ese día; si empatan, el de menos "Mes" (el de la Agenda); luego el N° de orden.
+const DURACION_DIL = 35;
+const FILAS_CON_DIL = new Map(); // desde → filas con diligencias (se vuelve a leer cada vez que se abre el formulario)
+const minutosDe = h => { const m = /^(\d{1,2}):(\d{2})/.exec(String(h || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const quienAtiende = r => r.apoyoId || r.abogadoActualId || r.abogadoId || '';
+async function filasConDiligencias(fecha){
+  // Filas cuya primera diligencia es de hasta un año antes (las de un caso suelen ir seguidas), más las que ya están en pantalla
+  const d = new Date(fecha + 'T12:00:00'); d.setFullYear(d.getFullYear() - 1);
+  const desde = isoDe(d);
+  if (!FILAS_CON_DIL.has(desde)) FILAS_CON_DIL.set(desde, getDocs(query(collection(db, COL), where('dilFecha', '>=', desde)))
+    .then(s => s.docs.map(x => ({ id: x.id, ...x.data() })))
+    .catch(e => { console.error('No se pudieron leer las diligencias', e); FILAS_CON_DIL.delete(desde); return []; }));
+  const porId = new Map([...cache.values()].map(r => [r.id, r]));
+  (await FILAS_CON_DIL.get(desde)).forEach(r => porId.set(r.id, r));
+  return [...porId.values()].filter(r => r.id !== editandoId);
+}
+// Diligencias con hora de cada abogado en esa fecha (la 2.ª fecha cuenta con la misma hora)
+function agendaDelDia(filas, fecha){
+  const m = new Map();
+  filas.forEach(r => {
+    const id = quienAtiende(r); if (!id) return;
+    diligenciasDe(r).forEach(d => {
+      const min = minutosDe(d.hora); if (min === null) return;
+      [d.fecha, d.fecha2].filter(f => f === fecha).forEach(() => {
+        if (!m.has(id)) m.set(id, []);
+        m.get(id).push({ min, hora: d.hora, tipo: d.tipo || 'Diligencia', usuario: r.usuario || r.padreUsuario || '', codigo: r.carpeta || r.codigo || '' });
+      });
+    });
+  });
+  return m;
+}
+const chocan = (a, b) => Math.abs(a - b) < DURACION_DIL;
+let pedidoChoque = 0;
+async function revisarChoques(){
+  const caja = $('avisoChoque'), pedido = ++pedidoChoque;
+  const defId = (!$('bloqueApoyo').hidden && $('fApoyo').value) || $('fAbogado').value;
+  // Las diligencias de este registro que tienen fecha y hora (cada una con su número)
+  const mias = [];
+  leerDiligencias().forEach((d, i) => { const min = minutosDe(d.hora); if (min === null) return;
+    [d.fecha, d.fecha2].filter(Boolean).forEach(f => mias.push({ n: i + 1, fecha: f, min, hora: d.hora, tipo: d.tipo || 'Diligencia' })); });
+  const limpiar = () => { if (pedido === pedidoChoque){ caja.hidden = true; caja.innerHTML = ''; } };
+  if (!defId || !mias.length) return limpiar();
+  const fechas = [...new Set(mias.map(m => m.fecha))];
+  const filas = await filasConDiligencias(fechas.slice().sort()[0]);
+  if (pedido !== pedidoChoque) return; // cambió algo mientras se leía
+  const area = areaDelRegistro();
+  const nombreDe = id => (DEFENSORES.find(d => d.id === id) || CESADOS.find(d => d.id === id) || {}).nombre || id;
+  const items = [];
+  for (const f of fechas){
+    const agenda = agendaDelDia(filas, f);
+    // Las demás diligencias de este mismo registro también ocupan al abogado
+    const propias = mias.filter(m => m.fecha === f);
+    for (const m of propias){
+      const otras = [...(agenda.get(defId) || []), ...propias.filter(o => o !== m).map(o => ({ ...o, usuario: '', codigo: '', propia: true }))].filter(o => chocan(o.min, m.min));
+      if (!otras.length) continue;
+      const ocupados = (id, min) => (agenda.get(id) || []).some(o => chocan(o.min, min));
+      let libres = DEFENSORES.filter(d => d.area === area && d.id !== defId && !/coordinador/i.test(d.notas || '') && !licenciaEn(d.id, f) && !ocupados(d.id, m.min));
+      const carga = libres.length > 1 ? await cargaDelMes(f.slice(0, 7)) : null;
+      if (pedido !== pedidoChoque) return;
+      const nDia = id => (agenda.get(id) || []).length, mes = id => (carga && carga[id] && carga[id].mes) || 0;
+      libres = libres.sort((a, b) => nDia(a.id) - nDia(b.id) || mes(a.id) - mes(b.id) || (a.orden ?? 999) - (b.orden ?? 999));
+      items.push(`<div class="item-choque"><b>Diligencia ${m.n}</b> (${esc(m.tipo)}, ${fechaCorta(f)} a las ${esc(m.hora)}): ${esc(nombreDe(defId))} ya tiene ` +
+        otras.map(o => o.propia ? `la diligencia ${o.n} de este registro a las ${esc(o.hora)}` : `${esc(o.tipo)} a las ${esc(o.hora)}${o.usuario ? ' (' + esc(o.usuario) + (o.codigo ? ' · ' + esc(o.codigo) : '') + ')' : ''}`).join('; ') + '.' +
+        `<div class="libres">${libres.length ? `Libres a esa hora en ${esc(area)}: ` + libres.map((d, i) => i === 0
+          ? `<span class="sug-choque">★ ${esc(d.nombre)} (sugerido${nDia(d.id) ? ', ' + nDia(d.id) + ' diligencia' + (nDia(d.id) === 1 ? '' : 's') + ' ese día' : ', sin diligencias ese día'})</span>`
+          : esc(d.nombre) + (nDia(d.id) ? ` (${nDia(d.id)})` : '')).join(' · ') : `Nadie de ${esc(area)} está libre a esa hora.`}</div></div>`);
+    }
+  }
+  if (!items.length) return limpiar();
+  caja.innerHTML = `<div class="tit-choque">⚠ Choque de diligencias</div>Cada diligencia se cuenta desde su hora de inicio con ${DURACION_DIL} minutos. Es solo un aviso: puedes guardar igual o cambiar la hora o el abogado.` + items.join('');
+  caja.hidden = false;
+}
+let esperaChoque = null;
+$('listaDiligencias').addEventListener('input', () => { clearTimeout(esperaChoque); esperaChoque = setTimeout(revisarChoques, 400); });
+$('listaDiligencias').addEventListener('change', revisarChoques);
+['fAbogado', 'fApoyo', 'fArea'].forEach(id => $(id).addEventListener('change', revisarChoques));
 $('fPlazo').onchange = () => {
   $('bloquePlazoOtro').hidden = $('fPlazo').value !== 'otro';
   $('bloquePlazoDias').hidden = $('fPlazo').value !== 'dias';
@@ -1968,7 +2096,10 @@ function llenarAbogados(valor){
     return `<option value="${d.id}" ${bloq ? 'disabled style="color:#9A938A"' : ''}>${esc(d.nombre + textoLicencia(d))}</option>`; };
   $('fAbogado').innerHTML = '<option value="">— Elegir —</option>' +
     `<optgroup label="${area}">${propios.map(opcion).join('')}</optgroup>` +
-    `<optgroup label="Otras áreas">${otros.map(opcion).join('')}</optgroup>`;
+    `<optgroup label="Otras áreas">${otros.map(opcion).join('')}</optgroup>` +
+    // Fila antigua de un cesado: se mantiene su nombre (en gris), pero no sale para elegir en lo nuevo
+    (valor && !DEFENSORES.some(d => d.id === valor) && CESADOS.some(d => d.id === valor)
+      ? `<optgroup label="Ya tenía esta fila"><option value="${esc(valor)}" style="color:#9A938A">${esc(CESADOS.find(d => d.id === valor).nombre)} (cesado)</option></optgroup>` : '');
   if (valor) $('fAbogado').value = valor;
 }
 function llenarDirigido(valor){
@@ -2212,7 +2343,7 @@ async function buscarCoincidencias(){
       const actual = (r.abogadoActualNombre || r.abogadoNombre || '(sin abogado)') + (dAct ? textoLicencia(dAct) : '');
       const antes = r.abogadoActualNombre && r.abogadoActualNombre !== r.abogadoNombre ? ` <span class="ayuda" style="display:inline">(antes ${esc(r.abogadoNombre)})</span>` : '';
       return `<div class="coincidencia">
-        <span class="anio-coinc">${esc(String(r.anio || (r.fecha || '').slice(0, 4)))}</span><b>${esc(r.usuario)}</b>${marcasDelCaso(r, hijosDe[r.id] || [])}<br>
+        <span class="anio-coinc">${esc(String(r.anio || (r.fecha || '').slice(0, 4)))}${r.historico ? ' · histórico' : ''}</span><b>${esc(r.usuario)}</b>${marcasDelCaso(r, hijosDe[r.id] || [])}<br>
         ${fechaCorta(r.fecha)} · ${esc(r.codigo || '(sin código)')} · ${esc(r.materia || '(sin materia)')} · ${esc(r.area || '')}<br>
         Abogado actual: <b>${esc(actual)}</b>${antes}
         <div class="acciones-coinc"><button type="button" class="mismo" data-mismo="${esc(r.id)}">Pasar al mismo abogado</button><button type="button" data-es-nuevo>Es un caso nuevo</button></div>
@@ -2817,7 +2948,9 @@ async function registrarCambio(accion, coleccion, docId, antes, despues){
 }
 const nombreAbogado = id => (DEFENSORES.find(d => d.id === id) || {}).nombre || id;
 const datosAbogado = (id, prefijo) => { const d = DEFENSORES.find(x => x.id === id) || {}; return { [prefijo + 'Id']: id, [prefijo + 'Nombre']: d.nombre || id, [prefijo + 'Celular']: d.celular || '', [prefijo + 'Correo']: d.correo || '' }; };
-function abrirCambioAbogado(id){
+async function abrirCambioAbogado(id){
+  // Se lee recién: los casos de otros años no se actualizan solos en la tabla (podría haber cambiado su abogado actual)
+  try { const s = await getDoc(doc(db, COL, id)); if (s.exists()) cache.set(id, { id, ...s.data() }); } catch (e){ /* se usa lo que hay */ }
   const r = cache.get(id); if (!r) return;
   cambioCaso = r; tipoCambio = '';
   const reasignado = !!r.abogadoActualId && r.abogadoActualId !== r.abogadoId;
@@ -2825,7 +2958,7 @@ function abrirCambioAbogado(id){
   $('tituloCambio').textContent = 'Cambiar abogado · ' + (r.usuario || r.codigo || '');
   $('subCambio').textContent = 'Hoy lo tiene ' + nombreAbogado(actual) + (reasignado ? ' (reasignado; asignado a ' + nombreAbogado(r.abogadoId) + ')' : '') + '.';
   $('optTipoCambio').innerHTML =
-    `<div class="opcion" data-v="nueva"><b>Nueva reasignación</b> — ${esc(nombreAbogado(actual))} sí tuvo el caso (cuenta −1 / +1 y compensación, como siempre)</div>` +
+    `<div class="opcion" data-v="nueva"><b>Nueva reasignación</b> — ${esc(nombreAbogado(actual))} sí tuvo el caso (cuenta −1 / +1 y compensación, como siempre${r.historico ? '; aunque la fila sea histórica, cuenta en el mes de hoy' : ''})</div>` +
     `<div class="opcion" data-v="corregir"><b>${reasignado ? 'Corregir reasignación' : 'Corregir asignación'}</b> — ${esc(nombreAbogado(actual))} nunca lo asumió (${reasignado ? 'se quita su +1 y no entra a la compensación' : 'pasa como si se le hubiera asignado desde el inicio, sin "Antes:"'})</div>`;
   const area = r.area || 'Asistencia Legal';
   const opcion = d => `<option value="${d.id}" ${deLicenciaHoy(d) ? 'disabled style="color:#9A938A"' : ''}>${esc(d.nombre + textoLicencia(d))}</option>`;
@@ -2869,10 +3002,10 @@ async function corregirAbogadoDrive1(r, nuevoId){
   const idA = idAsignacion(r);
   const sello = { corregidoPor: usuario.correo, corregidoEn: new Date().toISOString() };
   try {
-    return await enUnSoloPaso(async () => {
+    const ok = await enUnSoloPaso(async () => {
     if (!reasignado){
       const antes = r.abogadoId;
-      await W.update(doc(db, COL, r.id), datosAbogado(nuevoId, 'abogado'));
+      await W.update(doc(db, COL, r.id), { ...datosAbogado(nuevoId, 'abogado'), corregidoDeNombre: nombreAbogado(antes) });
       if (await existe('asignaciones', idA)) await W.update(doc(db, 'asignaciones', idA), { defensorId: nuevoId, corregidoDe: antes, ...sello });
       if (r.origen === ORIGEN_FONO && puedeEscribirFono()) await W.set(doc(db, COL_FONO, r.id), { defensorId: nuevoId, defensorNombre: nombreAbogado(nuevoId) }, { merge: true });
       await registrarCambio('Corrigió asignación (nunca lo asumió)', 'casos', r.id, { abogado: nombreAbogado(antes) }, { abogado: nombreAbogado(nuevoId) });
@@ -2883,6 +3016,17 @@ async function corregirAbogadoDrive1(r, nuevoId){
       .map(d => ({ ref: d.ref, id: d.id, ...d.data() })).filter(x => x.aId === r.abogadoActualId)
       .sort((x, y) => (x.fecha || '').localeCompare(y.fecha || '') || ((x.creadoEn && x.creadoEn.seconds) || 0) - ((y.creadoEn && y.creadoEn.seconds) || 0));
     const re = lista.pop();
+    // Fila HISTÓRICA con un cambio anterior que no está en la Agenda (vino del Excel): se corrige solo en el Drive 1
+    if (!re && r.historico){
+      const hijo = [...cache.values()].filter(h => h.padreId === r.id && h.tipoDoc === 'Solicitud de cambio de abogado' && h.resultadoCambio === 'Procede (reasignado)' && h.abogadoId === r.abogadoActualId)
+        .sort(ordenRegistro).pop();
+      const antes = r.abogadoActualId;
+      if (hijo) await W.update(doc(db, COL, hijo.id), { ...datosAbogado(nuevoId, 'abogado'), corregidoDeNombre: nombreAbogado(antes) });
+      await W.update(doc(db, COL, r.id), { ...datosAbogado(nuevoId, 'abogadoActual'), corregidoDeNombre: nombreAbogado(antes) });
+      await registrarCambio('Corrigió reasignación de fila histórica (nunca lo asumió)', 'casos', r.id, { pasaA: nombreAbogado(antes) }, { pasaA: nombreAbogado(nuevoId) });
+      notasDelLote.push(async () => avisar('Reasignación corregida (fila histórica, solo en el Drive 1): ahora es de ' + nombreAbogado(nuevoId)));
+      return true;
+    }
     if (!re){ $('ayudaCambio').textContent = 'No se encontró la reasignación de este caso para corregirla.'; return false; }
     if (nuevoId === re.deId){ $('ayudaCambio').textContent = 'Ese abogado es quien lo tenía antes de la reasignación. Si nunca debió reasignarse, borra la reasignación.'; return false; }
     const antes = re.aId;
@@ -2890,14 +3034,24 @@ async function corregirAbogadoDrive1(r, nuevoId){
     if (await existe('asignaciones', idA)) await W.update(doc(db, 'asignaciones', idA), { abogadoActualId: nuevoId });
     // Si vino de una "Solicitud de cambio de abogado", ese documento pasa al nuevo (si no, al recalcular volvería el anterior)
     const hijo = cache.get(re.id) || (await getDoc(doc(db, COL, re.id)).then(s => s.exists() ? s.data() : null).catch(() => null));
-    if (hijo && (hijo.tipoDoc === 'Solicitud de cambio de abogado' || hijo.tipoDoc === TIPO_BLOQUE)) await W.update(doc(db, COL, re.id), { ...datosAbogado(nuevoId, 'abogado'), ...textoBloqueCorregido(hijo, nuevoId) });
+    if (hijo && (hijo.tipoDoc === 'Solicitud de cambio de abogado' || hijo.tipoDoc === TIPO_BLOQUE)) await W.update(doc(db, COL, re.id), { ...datosAbogado(nuevoId, 'abogado'), ...textoBloqueCorregido(hijo, nuevoId), corregidoDeNombre: nombreAbogado(antes) });
     const n = datosAbogado(nuevoId, 'abogadoActual');
-    await W.update(doc(db, COL, r.id), { ...n, ...(hijo && hijo.tipoDoc === TIPO_BLOQUE ? { estado: 'REASIGNADO A ' + may(nombreAbogado(nuevoId)) } : {}) });
+    await W.update(doc(db, COL, r.id), { ...n, corregidoDeNombre: nombreAbogado(antes), ...(hijo && hijo.tipoDoc === TIPO_BLOQUE ? { estado: 'REASIGNADO A ' + may(nombreAbogado(nuevoId)) } : {}) });
     await registrarCambio('Corrigió reasignación (nunca lo asumió)', 'reasignaciones', re.id, { pasaA: nombreAbogado(antes) }, { pasaA: nombreAbogado(nuevoId) });
     notasDelLote.push(async () => avisar('Reasignación corregida: ' + nombreAbogado(antes) + ' nunca lo tuvo; ahora es de ' + nombreAbogado(nuevoId)));
     return true;
     });
+    if (ok){ await releerCaso(r.id); pintar(); }
+    return ok;
   } catch (err){ errorAlGuardar(err); return false; }
+}
+// Vuelve a leer de la base un caso y sus antecedentes: los de otros años no se actualizan solos en la tabla ni en el buscador
+async function releerCaso(id){
+  try {
+    const [p, h] = await Promise.all([getDoc(doc(db, COL, id)), getDocs(query(collection(db, COL), where('padreId', '==', id)))]);
+    if (p.exists()) cache.set(id, { id, ...p.data() });
+    h.docs.forEach(d => cache.set(d.id, { id: d.id, ...d.data() }));
+  } catch (e){ console.error('No se pudo volver a leer el caso', e); }
 }
 
 // ================= Reasignación en bloque =================
@@ -3260,7 +3414,7 @@ function memoBloque(filas, { saleNombre, motivo, memo }, soloId){
     ['MOTIVO', [[motivo, saleNombre ? 'DE ' + saleNombre : ''].filter(Boolean).join(' ')]], ['FECHA', [fechaCorta(hoyIso())]]];
   const cab = ['N°', 'N° DE CASO / CARPETA', 'PATROCINADO', 'FECHA DE ASIGNACIÓN', 'ÚLTIMA ACCIÓN', 'TIEMPO TRANSCURRIDO', 'NUEVO ABOGADO'];
   const celdas = f => [String(f.n), f.carpeta || '', f.usuario || '', fechaCorta(f.fechaAsig), f.ultimaAccion || '', tiempoDesde(f.fechaAsig), f.nuevoNombre || ''];
-  const ini = inicialesDe(usuario.nombre || '');
+  const ini = usuario.iniciales || '';
   const limpio = s => String(s).replace(/[\t\n]+/g, ' ');
   const texto = enc.map(([k, v]) => k + ': ' + v.join('\n   ')).join('\n') + '\n\n' +
     [cab, ...lista.map(celdas)].map(fila => fila.map(limpio).join('\t')).join('\n') + '\n\n' + ini;
@@ -3565,10 +3719,13 @@ async function sincronizarMovimiento(id, datos, previo){
     if (esDerivacion(datos.tipoDoc)){
       await marcarDerivacion(idAsignacion(padre), id, { ...datos, usuario: padre.usuario || datos.usuario || '' });
       if (await existe('reasignaciones', id)) await W.del(ref); // −1 viejo de antes de este cambio
+    // También en una fila HISTÓRICA: es un cambio real de hoy (cuenta en Reasig. del mes en que se hace y en la compensación)
     } else if (datos.tipoDoc === 'Solicitud de cambio de abogado' && datos.resultadoCambio === 'Procede (reasignado)'){
       const yaEstaba = await existe('reasignaciones', id);
       await W.set(ref, { ...base, deId: anterior, aId: datos.abogadoId,
         referencia: 'CAMBIO DE ABOGADO · ' + (padre.usuario || '') });
+      // Un cambio nuevo deja sin sentido la marca «Corregido de» de una corrección anterior
+      if (!yaEstaba && padre.corregidoDeNombre) await W.update(doc(db, COL, padre.id), { corregidoDeNombre: deleteField() });
       if (!yaEstaba) await registrarCambio('Nueva reasignación (Drive 1, Solicitud de cambio de abogado)', 'reasignaciones', id, { abogado: nombreAbogado(anterior) }, { abogado: nombreAbogado(datos.abogadoId) });
     } else if (await existe('reasignaciones', id)){
       await W.del(ref);
@@ -3630,7 +3787,9 @@ $('btnGuardarForm').onclick = async () => {
   editandoIdNuevo = null;
   const esAnt = modo === 'antecedente';
   const tipoDoc = esAnt ? $('fTipoDoc').value : 'Caso nuevo';
-  const abog = DEFENSORES.find(d => d.id === $('fAbogado').value);
+  // Un cesado solo vale si ya era el abogado de la fila que se edita (no se le asigna nada nuevo)
+  const abog = DEFENSORES.find(d => d.id === $('fAbogado').value)
+    || (editandoId ? CESADOS.find(d => d.id === $('fAbogado').value && d.id === abogadoPrecargado) : null);
   const materia = $('fMateria').value === 'Otra' ? may($('fMateriaOtra').value) : $('fMateria').value;
 
   const faltas = [];
@@ -3748,6 +3907,8 @@ $('btnGuardarForm').onclick = async () => {
     });
     if (!editandoId) editandoIdNuevo = idFila;
     if (!cache.has(idFila) || editandoId) cache.set(idFila, { ...(previo || {}), id: idFila, ...datos, creadoEnMs: (previo && previo.creadoEnMs) || Date.now() });
+    // El caso principal pudo cambiar (abogado actual, estado): se vuelve a leer, porque si es de otro año la tabla no lo actualiza sola
+    if (esAnt && padre) { try { const s = await getDoc(doc(db, COL, padre.id)); if (s.exists()) cache.set(padre.id, { id: padre.id, ...s.data() }); } catch (e){ /* se ve al recargar */ } }
     // Sin acceso al Drive 3 no se sabe si el caso original tiene fila: se intenta aparte (si no tiene, no se guarda nada)
     if (volvioALlamar && !puedeLeerFono() && puedeEscribirFono()) await actualizarFilaOriginal(padre.id, fecha, true);
     CARGA_MES.clear();
@@ -3770,9 +3931,18 @@ $('txtBuscar').addEventListener('input', () => { clearTimeout(tBuscar); tBuscar 
 $('filtroArea').onchange = () => { limiteFilas = 200; pintar(); };
 $('filtroPendientes').onchange = () => { limiteFilas = 200; pintar(); };
 $('filtroCompletar').onchange = () => { limiteFilas = 200; pintar(); };
+// Años anteriores a 2023 (filas del histórico con fecha del año previo): se buscan una vez y salen como botones
+let primerAnio = 2023;
+async function buscarAniosAntiguos(){
+  try {
+    const snap = await getDocs(query(collection(db, COL), where('anio', '<', 2023)));
+    snap.docs.forEach(d => { const a = Number(d.data().anio); if (a && a < primerAnio) primerAnio = a; });
+    pintarAnios();
+  } catch (err){ console.error('No se pudieron buscar los años anteriores', err); }
+}
 function pintarAnios(){
   const actual = Number(hoyIso().slice(0, 4));
-  const anios = []; for (let a = 2023; a <= actual; a++) anios.push(a);
+  const anios = []; for (let a = primerAnio; a <= actual; a++) anios.push(a);
   $('anios').innerHTML = anios.map(a => `<button class="anio ${a === anioElegido ? 'activo' : ''}" data-anio="${a}">${a}</button>`).join('');
 }
 $('anios').onclick = e => {
@@ -4145,7 +4315,9 @@ onAuthStateChanged(auth, async user => {
     const nivel = nivelSeccion(ficha.data(), 'drive1');
     usuario = { correo, nombre: ficha.data().nombre || correo, rol: nivel === 'editar' ? 'abogado' : nivel === 'memos' ? 'asistente' : 'bloqueado',
       nota: efectivo.nota + (nivel === 'ver' && ficha.data().bloqueado !== true ? ' · solo puede ver' : ''),
-      esAdmin: ficha.data().esAdmin === true, avisos: ficha.data().avisos !== false, drive3: nivelSeccion(ficha.data(), 'drive3') };
+      esAdmin: ficha.data().esAdmin === true, avisos: ficha.data().avisos !== false, drive3: nivelSeccion(ficha.data(), 'drive3'),
+      // Iniciales de quien formula los documentos: las de su ficha (Personal y permisos); si no tiene, salen de su nombre
+      iniciales: String(ficha.data().iniciales || '').trim().toLowerCase() || inicialesDe(ficha.data().nombre || '') };
     const navD2 = document.querySelector('.menu-drives a[href="index.html"]');
     if (navD2) navD2.hidden = nivelSeccion(ficha.data(), 'drive2') === 'sin';
     $('btnVerAgenda').hidden = nivelSeccion(ficha.data(), 'drive2') === 'sin';
@@ -4164,17 +4336,19 @@ onAuthStateChanged(auth, async user => {
       return;
     }
     $('enlacePermisos').hidden = !(ficha.data().esAdmin === true || ficha.data().puedeAutorizar === true);
+    $('btnHistorico').hidden = !(ficha.data().esAdmin === true);
     // La lista de asistentes sale de "asistentes" (sin permisos), así no hace falta leer las fichas del personal
     await Promise.all([cargarAsistentes(), cargarFeriados(), cargarLicencias(), cargarTurnosFono()]);
     const snapDef = await getDocs(collection(db, 'defensores'));
-    DEFENSORES = snapDef.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.activo !== false)
+    CESADOS = snapDef.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.cesado === true);
+    DEFENSORES = snapDef.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.activo !== false && d.cesado !== true)
       .sort((a, b) => (a.area || '').localeCompare(b.area || '') || (a.orden ?? 999) - (b.orden ?? 999) || (a.nombre || '').localeCompare(b.nombre || '', 'es'));
     document.body.classList.toggle('solo-lectura', usuario.rol !== 'abogado');
     $('usuarioSesion').textContent = usuario.nombre + (usuario.rol === 'abogado' ? ' · puede registrar y editar' : usuario.rol === 'bloqueado' ? '' : ' · anota N° de memo, oficio y carta') + usuario.nota;
     if (usuario.rol === 'bloqueado') document.body.classList.add('bloqueado');
     $('pantallaLogin').hidden = true; $('app').hidden = false;
     if (EMBEBIDO){ avisarAgenda({ tipo: 'listo' }); return; }
-    pintarAnios(); escucharAnio(anioElegido);
+    pintarAnios(); escucharAnio(anioElegido); buscarAniosAntiguos();
     iniciarAvisos();
     if (usuario.esAdmin){ convertirDevolucionesViejas(); copiarOpinionesViejas(); }
     abrirDesdeEnlace();
@@ -4189,6 +4363,15 @@ onAuthStateChanged(auth, async user => {
 // Redacción y formato de la carta modelo (CARTA N° 442-2026). Firmante, números fijos y enlace vienen de
 // "configuracion/cartaNoProcede" (Personal y permisos); las frases del año, de "configuracion/documentosFono".
 // Los datos del usuario (nombre, DNI, celular, correo) NO se guardan: solo se usan para armar el Word.
+// Firma de todos los Word (memo, oficio y cartas): la dependencia siempre dice "… de Lima Centro" (nov. 2026),
+// aunque en la configuración diga "… de Lima" o solo "Defensa Pública y Acceso a la Justicia".
+const DEPENDENCIA_FIRMA = 'Defensa Pública y Acceso a la Justicia de Lima Centro';
+function lineasFirma(cfg){
+  const l = String(cfg.firmanteCargo || '').split('\n').map(x => x.trim()).filter(Boolean)
+    .map(x => /^defensa p[úu]blica y acceso a la justicia\.?$/i.test(x) ? DEPENDENCIA_FIRMA : x.replace(/(acceso a la justicia) de lima(?!\s*centro)\.?/i, '$1 de Lima Centro'));
+  if (l.length && !l.some(x => /acceso a la justicia/i.test(x))) l.splice(1, 0, DEPENDENCIA_FIRMA);
+  return l;
+}
 const CARTA_POR_DEFECTO = {
   fraseAnio: 'Año de la Esperanza y el Fortalecimiento de la Democracia',
   fraseDecenio: 'Decenio de la igualdad de oportunidades para mujeres y hombres',
@@ -4198,8 +4381,11 @@ const CARTA_POR_DEFECTO = {
 };
 async function leerConfigCarta(){
   const leer = async id => { try { const s = await getDoc(doc(db, 'configuracion', id)); return s.exists() ? s.data() : {}; } catch (e){ console.warn(e); return {}; } };
-  const [fono, carta] = await Promise.all([leer('documentosFono'), leer('cartaNoProcede')]);
+  const [fono, carta, firmante] = await Promise.all([leer('documentosFono'), leer('cartaNoProcede'), leer('firmante')]);
   const c = { ...CARTA_POR_DEFECTO, ...carta };
+  // Quien firma: UN solo lugar (Personal y permisos › «Quien firma los documentos»); mientras no se guarde, lo de las cajas antiguas
+  if (firmante.nombre){ c.firmanteNombre = firmante.nombre; c.firmanteCargo = firmante.cargo || ''; c.firmanteDeCaja = true; }
+  c.inicialesFirma = firmante.nombre ? (firmante.iniciales || inicialesDe(firmante.nombre).toUpperCase()) : inicialesDe(c.firmanteNombre).toUpperCase();
   if (fono.fraseAnio) c.fraseAnio = fono.fraseAnio;
   if (fono.fraseDecenio) c.fraseDecenio = fono.fraseDecenio;
   if (!(c.recuadros || []).filter(Boolean).length) c.recuadros = CARTA_POR_DEFECTO.recuadros;
@@ -4293,7 +4479,7 @@ let docsArmados = null;
 const numConAnio = (n, anio) => /-\s*\d{4}$/.test(n) ? n.replace(/\s+/g, '') : n + '-' + anio;
 function faltaEnCarta(cfg){
   const f = [];
-  if (!cfg.firmanteNombre) f.push('quién firma');
+  if (!cfg.firmanteNombre) f.push('quién firma (caja «Quien firma los documentos»)');
   if (!cfg.sufijoCarta) f.push('parte fija del N° de carta');
   if (!cfg.sufijoInforme) f.push('parte fija del N° de informe');
   if (!cfg.coordinadorNombre) f.push('nombre del Coordinador');
@@ -4357,7 +4543,7 @@ async function abrirCarta(idFila){
     }
   }
   const cfg = await leerConfigCarta();
-  if (!$('ctIniciales').value) $('ctIniciales').value = [cfg.inicialesFijas, inicialesDe(usuario.nombre || '')].filter(Boolean).join('/');
+  if (!$('ctIniciales').value) $('ctIniciales').value = siglasPie(cfg);
   const falta = faltaEnCarta(cfg);
   $('ctAvisoCfg').hidden = !falta.length;
   $('ctAvisoCfg').innerHTML = falta.length ? '⚠ Falta en <b>Personal y permisos → Carta: No procede</b>: ' + falta.join(', ') + '. La carta sale con esos espacios marcados entre corchetes.' : '';
@@ -4397,7 +4583,7 @@ async function wordNoAsig(d){
   const detalle = (exp ? ', correspondiente al ' + (d.tipoExp || 'Expediente N.°') + ' ' + exp : '') + (delito ? ', por el presunto delito ' + delito : '') + (ante ? ', tramitado ante ' + ante : '');
   const TABS = [1985];
   const lineaRef = (rotulo, texto) => wPar(wRun(rotulo) + wTab + wRun(': ') + wRun(texto, { b: true }), { tabs: TABS, ind: { izq: TABS[0] + 113, colgante: TABS[0] + 113 }, despues: 0, jc: 'left' });
-  const cargo = String(cfg.firmanteCargo || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const cargo = lineasFirma(cfg);
   const firma = { ind: { izq: 567 }, jc: 'center', despues: 0, juntos: true };
   const c = [
     wPar(wRun('Lima, ' + Number(fd) + ' de ' + MESES_CARTA[Number(fm) - 1] + ' de ' + fa), { jc: 'left', despues: 240 }),
@@ -4465,9 +4651,10 @@ async function leerConfigMemoAsig(){
   let m = {};
   try { const s = await getDoc(doc(db, 'configuracion', 'memoAsignacion')); m = s.exists() ? s.data() : {}; } catch (e){ console.warn(e); }
   const c = { ...base, ...MEMO_ASIG_POR_DEFECTO };
-  ['sufijoMemo', 'inicialesFijas', 'firmanteNombre', 'firmanteCargo'].forEach(k => { if (m[k]) c[k] = m[k]; });
+  if (m.sufijoMemo) c.sufijoMemo = m.sufijoMemo;
+  // Firmante antiguo del memo: solo mientras no exista la caja «Quien firma los documentos»
+  if (!c.firmanteDeCaja && m.firmanteNombre){ c.firmanteNombre = m.firmanteNombre; c.firmanteCargo = m.firmanteCargo || c.firmanteCargo; c.inicialesFirma = inicialesDe(m.firmanteNombre).toUpperCase(); }
   ['cargoDefensor', 'cargoEquipo', 'pie'].forEach(k => { if ((m[k] || []).filter(Boolean).length) c[k] = m[k]; });
-  if (!m.inicialesFijas) c.inicialesFijas = ''; // las iniciales fijas de la carta no se usan en el memo
   return c;
 }
 // "GALINDO SARAS, Liliana" → "LILIANA GALINDO SARAS" (como en el modelo)
@@ -4498,10 +4685,10 @@ async function abrirMemoAsig(id){
   $('maCarpeta').value = may(r.carpeta);
   $('maPlazo').value = textoPlazoMemo(r);
   $('maDiligencias').value = lineasDiligenciasMemo(r).join('\n');
-  $('maIniciales').value = [cfg.inicialesFijas, inicialesDe(usuario.nombre || '')].filter(Boolean).join('/');
+  $('maIniciales').value = siglasPie(cfg);
   const falta = [];
   if (!cfg.sufijoMemo) falta.push('parte fija del N° de memorándum');
-  if (!cfg.firmanteNombre) falta.push('quién firma');
+  if (!cfg.firmanteNombre) falta.push('quién firma (caja «Quien firma los documentos»)');
   $('maAvisoCfg').hidden = !falta.length;
   $('maAvisoCfg').innerHTML = falta.length ? '⚠ Falta en <b>Personal y permisos → Memo de asignación</b>: ' + falta.join(', ') + '. El memo sale con esos espacios marcados entre corchetes.' : '';
   $('maError').hidden = true;
@@ -4564,7 +4751,7 @@ async function wordMemoAsig(d){
       : wPar(conEnlaces((i + 1) + '. ' + d), { ind: { izq: TABS2[1] }, despues: 0, jc: 'left' }))
   ].filter(Boolean);
   const firma = { jc: 'center', despues: 0, juntos: true };
-  const cargoFirma = lineas(cfg.firmanteCargo);
+  const cargoFirma = lineasFirma(cfg);
   const c = [
     wPar(wRun('MEMORÁNDUM N° ' + num + '-' + (cfg.sufijoMemo || '[PARTE FIJA]'), { b: true, u: true }), { jc: 'center', antes: 120, despues: 360 }),
     // A: nombre en negrita y debajo el cargo, alineados con el texto de Asunto
@@ -4710,6 +4897,7 @@ function fechaLarga(iso, conDel){
 const inicialesAgraviado = n => inicialesDe(n).toUpperCase().split('').map(c => c + '.').join('');
 // "ante el 16° Juzgado…" sin repetir el artículo si ya lo escribieron
 const conArticulo = t => /^(el|la|los|las)\s/i.test(t) ? t : 'el ' + t;
+const DIRECCION_MEGA_ALEGRA = 'Jr. Contumaza N.° 846, 4.° piso, oficina 401, Cercado de Lima';
 async function leerConfigDocsAsig(){
   const base = await leerConfigMemoAsig();
   let m = {};
@@ -4717,7 +4905,11 @@ async function leerConfigDocsAsig(){
   // Sedes: un solo lugar para los turnos y las cartas (turnos/sedes, se cambia en Turnos y licencias › Administrar). Si aún no existe, las antiguas.
   let sedes = null;
   try { const s = await getDoc(doc(db, 'turnos', 'sedes')); if (s.exists() && Array.isArray(s.data().lista)) sedes = s.data().lista; } catch (e){ console.warn(e); }
-  return { ...base, inicialesMemo: base.inicialesFijas || '', sufijoOficio: m.sufijoOficio || '', sufijoCarta: m.sufijoCarta || '', inicialesFijas: m.inicialesFijas || '', sedes: sedes || m.sedes || [] };
+  // Mientras no exista turnos/sedes, en las antiguas la de Mega Alegra va siempre con la dirección completa de Jr. Contumaza (como en Turnos y licencias)
+  const antiguas = (m.sedes || []).map(s => !/miraflores/.test(norm(s.nombre)) && /mega|alegra|lima|centro/.test(norm(s.nombre)) ? { ...s, direccion: DIRECCION_MEGA_ALEGRA } : s);
+  return { ...base, sufijoOficio: m.sufijoOficio || '', sufijoCarta: m.sufijoCarta || '', sedes: sedes || antiguas,
+    // Web app para que el usuario consulte a su abogado (Personal y permisos › Documentos de asignación; vacío = no sale la línea)
+    enlaceWebApp: m.enlaceWebApp === undefined ? 'tinyurl.com/limacentro-alegra' : String(m.enlaceWebApp || '').trim() };
 }
 // Sede del defensor: su casilla "Sede" se compara sin espacios, tildes ni signos ("MEGAALEGRA" = "Mega ALEGRA"), en los dos sentidos.
 // Si no coincide ninguna, la primera sede guardada (en la ventana se puede elegir otra de la lista).
@@ -4753,8 +4945,8 @@ async function abrirDocumentos(id){
   $('dcDeFila').innerHTML = 'Fila del ' + esc(fechaCorta(r.fecha)) + ' · ' + esc(r.padreId ? r.tipoDoc : 'Caso nuevo · ' + (r.sentido === 'negando' ? 'NEGANDO' : 'OTORGANDO')) +
     '. Se arman: <b>' + esc(docs.map(d => NOMBRE_DOC[d.tipo] + (d.variante === 'cambio' ? ' (cambio que procede)' : d.variante === 'nuevo' ? ' (caso nuevo)' : '')).join(' · ')) + '</b>. Al descargar, los N° quedan en las casillas Memo y Oficio / Carta.';
   $('dcFecha').value = hoyIso();
-  // Iniciales de quien descarga (es quien verifica); cada documento les antepone sus iniciales fijas
-  $('dcIniciales').value = inicialesDe(usuario.nombre || '');
+  // Iniciales de quien formula (de su ficha de Personal; si no tiene, de su nombre). Todos los documentos les anteponen las de quien firma: AMP/vcjo
+  $('dcIniciales').value = usuario.iniciales || '';
   // Nombre y materia: si ya se corrigieron en Documentos, se usa lo corregido (vale solo para los documentos)
   $('dcUsuario').value = may(dd.usuarioDoc || r.usuario || r.padreUsuario);
   ponerMateriaDocs(r.area || (padre && padre.area) || '', dd.materiaDoc || r.materia || (padre && padre.materia) || '');
@@ -4762,6 +4954,9 @@ async function abrirDocumentos(id){
   $('dcAbogado').value = nombreNatural(abogNombre);
   $('dcAbogado').dataset.id = abogId || '';
   $('dcAbogadoEtiqueta').innerHTML = (esNoCambio ? 'Abogado/a que continúa con el caso' : 'Abogado/a asignado/a') + ' <span class="obl">*</span>';
+  // "Se le nombra como": Defensor/a Público/a; Servidor/a solo en el Equipo multidisciplinario (peritos)
+  const eqDoc = area === 'Equipo multidisciplinario';
+  [$('dcTrato'), $('dcTratoAnterior')].forEach(s => { s.options[1].text = eqDoc ? 'Servidor' : 'Defensor Público'; s.options[2].text = eqDoc ? 'Servidora' : 'Defensora Pública'; });
   $('dcTrato').value = def.trato || '';
   $('dcCelular').value = def.celular || (esCambio ? r.abogadoCelular : '') || '';
   $('dcCorreo').value = def.correo || (esCambio ? r.abogadoCorreo : '') || '';
@@ -4840,7 +5035,7 @@ async function abrirDocumentos(id){
   });
   $('dcListos').hidden = true; $('dcListos').innerHTML = '';
   const falta = [];
-  if (!cfg.firmanteNombre) falta.push('quién firma (Memo de asignación o Carta: No procede)');
+  if (!cfg.firmanteNombre) falta.push('quién firma (caja «Quien firma los documentos»)');
   if (docs.some(d => d.tipo === 'memo') && !cfg.sufijoMemo) falta.push('parte fija del N° de memorándum');
   if (docs.some(d => d.tipo === 'oficio') && !cfg.sufijoOficio) falta.push('parte fija del N° de oficio');
   if (docs.some(d => d.tipo === 'carta' || d.tipo === 'noCambio') && !cfg.sufijoCarta) falta.push('parte fija del N° de carta');
@@ -4944,7 +5139,7 @@ function lineaDosPuntos(rotulo, texto, o = {}){
 }
 function firmaDocs(cfg, mayus){
   const firma = { jc: 'center', despues: 0, juntos: true };
-  const cargo = String(cfg.firmanteCargo || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const cargo = lineasFirma(cfg);
   const nombre = cfg.firmanteNombre ? (mayus ? cfg.firmanteNombre.toLocaleUpperCase('es-PE') : cfg.firmanteNombre) : '[FIRMANTE]';
   return [
     wPar(wRun('Atentamente,'), { jc: 'left', despues: 900, juntos: true }),
@@ -4973,13 +5168,15 @@ async function wordOficio(c, cfg){
   const detalle = (c.exp ? ', en el Expediente Judicial N° ' + c.exp : '') + (c.juzgado ? ', tramitado ante ' + conArticulo(c.juzgado) : '') +
     (c.juez ? ', a cargo ' + (c.juezTrato === 'Juez' ? 'del Juez ' : c.juezTrato === 'Fiscal' ? 'del/de la Fiscal ' : 'de la Jueza ') + c.juez : '') + (resol ? ', autoridad que ' + resol : '');
   const cuerpo = [
-    wPar(wRun('Lima, ' + fechaLarga(c.fecha, true)), { jc: 'left', despues: 240 }),
+    wPar(wRun('Lima, ' + fechaLarga(c.fecha)), { jc: 'left', despues: 240 }), // "de 2026", como el memo y la carta (nov. 2026)
     wPar(wRun('OFICIO N° ' + c.num + '-' + (cfg.sufijoOficio || '[PARTE FIJA]'), { b: true, u: true }), { jc: 'left', despues: 240 }),
     ...dest.map((l, i) => wPar(wRun(l.toLocaleUpperCase('es-PE'), { b: true }), { jc: 'left', despues: i === dest.length - 1 ? 240 : 0 })),
     lineaDosPuntos('Asunto', 'Se comunica asignación de Defensa Pública.', { bRotulo: true }),
     lineaDosPuntos('Referencia', c.referencia, { bRotulo: true, bTexto: true }),
     wPar(wRun('De mi mayor consideración:'), { jc: 'left', despues: 240 }),
-    wPar(wRun('Es grato dirigirme a usted, para hacerle llegar mis cordiales saludos y a la vez atender el oficio de la referencia, mediante el cual solicitan defensor público para ' +
+    // "el oficio de la referencia" solo si la referencia es un oficio; si es correo, solicitud o formato: "el documento de la referencia" (dic. 2026)
+    wPar(wRun('Es grato dirigirme a usted, para hacerle llegar mis cordiales saludos y a la vez atender el ' + (/\bOFICIO\b/i.test(c.referencia || '') ? 'oficio' : 'documento') +
+      ' de la referencia, mediante el cual solicitan defensor público para ' +
       ($('doAgraviado').value === 'M' ? 'el agraviado' : 'la agraviada') + (ini ? ' de iniciales ' + ini : '') + (edad ? ' (' + edad + ')' : '') + detalle + '. En tal sentido ') +
       wRun('SE COMUNICA', { b: true }) + wRun(' a vuestro Despacho que se ha dispuesto asignar ' + t.al + ' ' + t.cargo + ' Abog. ' + c.abogado.toLocaleUpperCase('es-PE') +
       (c.celular ? ' con número de celular ' + c.celular : '') + (c.correo ? (c.celular ? ' y' : ' con') + ' correo electrónico ' : '')) +
@@ -5019,7 +5216,9 @@ async function wordCartaAsig(c, cfg, variante){
     wPar(wRun('De mi consideración:'), { jc: 'left', despues: 240 }),
     wPar(wRun(p1 + contacto) + (c.correo && contacto ? wEnlace('rIdCorreoAbog', c.correo) : '') + wRun(contacto ? '.' : ''), { despues: 240 }),
     dir ? wPar(wRun('Asimismo, se informa que ' + t.la + ' ' + t.cargo + ' ' + t.asignada + ' brinda atención presencial' + (sede ? ' en la sede ' + sede : '') + ', ubicada en ' + dir +
-      (hor ? ', en el horario de ' + hor : '') + '. Se recomienda apersonarse o comunicarse previamente para realizar las coordinaciones correspondientes.'), { despues: 360 }) : '',
+      (hor ? ', en el horario de ' + hor : '') + '. Se recomienda apersonarse o comunicarse previamente para realizar las coordinaciones correspondientes.'), { despues: cfg.enlaceWebApp ? 240 : 360 }) : '',
+    // Web app para consultar a su abogado (enlace en Personal y permisos › Documentos de asignación)
+    cfg.enlaceWebApp ? wPar(wRun('Además, puede consultar los datos de su ' + t.cargo + ' ' + t.asignada + ' en la web app: ') + wRun(cfg.enlaceWebApp, { b: true }) + wRun('.'), { despues: 360 }) : '',
     firmaDocs(cfg, true)
   ].join('');
   // Como el modelo: Perú Responde arriba, el logo de los 200 años abajo y sin la dirección del Ministerio en el pie
@@ -5039,7 +5238,7 @@ async function wordNoCambio(c, cfg){
     wPar(wRun('Presente. –', { u: true }), { jc: 'left', despues: 240 }),
     // Corregido: "Se desestima la solicitud…" y un solo ":" en Referencia
     lineaDosPuntos('Asunto', 'Se desestima la solicitud de cambio y/o reasignación de Defensor Público.', { tab: 1871 }),
-    lineaDosPuntos('Referencia', 'Solicitud de usuario, de fecha ' + fechaLarga(c.fechaSolicitud, true) + '.', { tab: 1871 }),
+    lineaDosPuntos('Referencia', 'Solicitud de usuario, de fecha ' + fechaLarga(c.fechaSolicitud) + '.', { tab: 1871 }),
     wPar(wRun('De nuestra mayor consideración:'), { jc: 'left', despues: 240 }),
     // Una sola fecha de solicitud (la de la Referencia)
     wPar(wRun('Me dirijo a usted, en atención al documento de la referencia, mediante el cual solicita el cambio ' + quien + (motivo ? ', ' + motivo : '') +
@@ -5068,9 +5267,8 @@ async function descargarTodoDocs(){
     fecha, anio, usuario: may($('dcUsuario').value), abogado: $('dcAbogado').value.trim(), trato: $('dcTrato').value, area: r.abogArea,
     celular: $('dcCelular').value.trim(), correo: $('dcCorreo').value.trim().toLowerCase(), referencia: may($('dcReferencia').value),
     fechaSolicitud: $('dcFechaSolicitud').value, exp: may($('dcExp').value), juzgado: $('dcJuzgado').value.trim(), juez: $('dcJuez').value.trim(), juezTrato: $('dcJuezTrato').value,
-    iniciales: [cfg.inicialesFijas, $('dcIniciales').value.trim()].filter(Boolean).join('/')
+    iniciales: siglasPie(cfg, $('dcIniciales').value)
   };
-  const misIniciales = $('dcIniciales').value.trim();
   let noAsigNum = '';
   const hechos = [], marcas = [];
   docsArmados = []; // se arman todos primero; se entregan juntos al final
@@ -5079,7 +5277,7 @@ async function descargarTodoDocs(){
     if (d.tipo === 'memo'){
       const num = numConAnio($('dmNum').value.trim(), anio);
       await wordMemoAsig({ num, fecha, nombre: may(c.abogado), cargo: $('dmCargo').value, referencia: c.referencia, usuario: c.usuario, materia: may(materiaDocs()), carpeta: c.exp,
-        plazo: $('dmPlazo').value, diligencias: $('dmDils').value, iniciales: [cfg.inicialesMemo, misIniciales].filter(Boolean).join('/') });
+        plazo: $('dmPlazo').value, diligencias: $('dmDils').value, iniciales: c.iniciales });
       hechos.push({ tipo: 'memo', num });
     }
     if (d.tipo === 'oficio'){
@@ -5098,10 +5296,9 @@ async function descargarTodoDocs(){
       hechos.push({ tipo: 'noCambio', num: numCarta }); marcas.push(PREFIJO_DOC.noCambio + numCarta);
     }
     if (d.tipo === 'noAsig' && $('naNum')){
-      const cfgCarta = await leerConfigCarta();
       noAsigNum = await wordNoAsig({ num: $('naNum').value.trim(), fecha, usuario: c.usuario, dni: $('naDni').value, cel: $('naCel').value, correo: $('naCorreo').value,
         referencia: $('naReferencia').value, informe: $('naInforme').value.trim(), tipoExp: $('naTipoExp').value, exp: partirCarpeta($('dcExp').value).num, delito: $('naDelito').value,
-        ante: $('dcJuzgado').value, numeral: $('naNumeral').value, iniciales: [cfgCarta.inicialesFijas, misIniciales].filter(Boolean).join('/') });
+        ante: $('dcJuzgado').value, numeral: $('naNumeral').value, iniciales: c.iniciales });
       hechos.push({ tipo: 'noAsig', num: noAsigNum });
     }
   }
@@ -5158,6 +5355,462 @@ $('dcGuardar').onclick = async () => {
   try { await guardarDatosDocs(); avisar('Datos guardados en la fila.'); }
   catch (e){ errorAlGuardar(e); }
 };
+
+// ================= Importar histórico (solo administrador) =================
+// Excel antiguo del Drive 1 (una pestaña por año): cada fila pasa a "casos" como HISTÓRICA (historico: true + cargaId para deshacer).
+// Sin avisos (hacer vacío y marcas en falso), sin asignación (no suma en la Agenda) y sin Drive 3. Teléfonos y correos del Excel no se guardan.
+let HI = null;          // { hoja, filas, nombres: Map(texto -> clasificación) }
+let hiLibro = null;
+let HI_DEFS = [], HI_STAFF = []; // todos los defensores (también los que ya no están) y el personal, para reconocer "DIRIGIDO A"
+const HI_VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'dr', 'dra', 'abg', 'lic']);
+const hiPalabras = s => norm(s).replace(/\(.*?\)/g, ' ').replace(/[^a-zñ\s]/g, ' ').split(/\s+/).filter(p => p.length > 1 && !HI_VACIAS.has(p));
+function hiDistancia(a, b){
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const hiParecida = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && hiDistancia(a, b) <= 1);
+function hiCoinciden(A, B){
+  const usados = new Set(); let m = 0;
+  A.forEach(w => {
+    const j = B.findIndex((x, i) => !usados.has(i) && hiParecida(w, x));
+    if (j >= 0){ usados.add(j); m++; return; }
+    for (let i = 0; i < B.length - 1; i++) if (!usados.has(i) && !usados.has(i + 1) && hiParecida(w, B[i] + B[i + 1])){ usados.add(i); usados.add(i + 1); m += 2; return; }
+  });
+  return m;
+}
+// Igual que el Drive 4 y Turnos: sin tildes, orden ni comas; tolera una letra y apellidos pegados
+function hiUnir(nombre, lista){
+  const A = hiPalabras(nombre);
+  if (!A.length) return { id: '', segura: false };
+  const res = lista.map(d => { const B = hiPalabras(d.nombre); const m = Math.max(hiCoinciden(A, B), hiCoinciden(B, A)); return { d, m, r: m / Math.max(A.length, B.length) }; })
+    .filter(x => x.m >= 2).sort((a, b) => b.r - a.r || b.m - a.m);
+  if (!res.length) return { id: '', segura: false };
+  const [p, s] = res;
+  return { id: p.d.id, segura: p.r >= 0.6 && !(s && s.r === p.r && s.m === p.m) };
+}
+// Instituciones, derivaciones y anotaciones que se escribían en "DIRIGIDO A" (no son nombres de abogados)
+const HI_INSTITUCION = /direcc|distrital|coordina|deriv|devuel|devolv|corresponde|\barea\b|penal|asistencia legal|defensa|victima|atendid|atendio|repetid|duplicad|archiv|informe|reasign|institu|fiscal|juzgad|juez|municip|demuna|\bcem\b|ministerio|udavit|program|resoluc|directiva|\bno se\b|\bse (mand|pas|realiz|present|respond|deriv|devolv)|\bpara\b|\bes el\b|ingres|asumio|concurrio|@|carta|oficio|memo|policia|comisaria|hospital|mimp|aurora|reniec|sunarp|essalud|poder judicial|corte|\bse\b|\bcaso\b|verific|reclam|conocimiento|pendiente|observ|solicit|\bsin\b|\bno\b/;
+function hiClasificar(original){
+  // "PARA SIRLE" / "A MENA": la persona sin el "para" o "a" de adelante
+  const texto = String(original || '').trim().replace(/^(para|a)\s+/i, '');
+  const t = norm(texto).trim();
+  if (!t) return { tipo: 'vacio' };
+  const corto = !/\d/.test(t) && t.split(/\s+/).length <= 6 && t.length <= 60;
+  if (corto && !HI_INSTITUCION.test(t)){
+    const d = hiUnir(texto, HI_DEFS);
+    const dDef = d.id ? HI_DEFS.find(x => x.id === d.id) : null;
+    // Con los cesados nunca se une solo: sale como sugerencia y el administrador confirma cada variante
+    if (d.id && d.segura && dDef.cesado !== true) return { tipo: 'defensor', id: d.id };
+    const p = hiUnir(texto, HI_STAFF);
+    if (p.id && p.segura) return { tipo: 'personal', id: p.id };
+    // Solo el apellido (o apellido y nombre) de alguien del personal: "MENA", "SIRLE MENA"
+    const ws = hiPalabras(texto);
+    if (ws.length && ws.length <= 2){
+      const per = HI_STAFF.filter(s => { const ap = hiPalabras(String(s.nombre).split(',')[0]); const todas = hiPalabras(s.nombre);
+        return ws.every(w => todas.some(x => hiParecida(w, x))) && (ws.some(w => ap.some(x => hiParecida(w, x)))
+          // Solo el nombre de pila ("SIRLE"): vale si ningún defensor lo tiene
+          || (ws.length === 1 && !HI_DEFS.some(x => hiPalabras(x.nombre).includes(ws[0])))); });
+      if (per.length === 1) return { tipo: 'personal', id: per[0].id };
+    }
+    // Sugerencia solo si comparte un apellido (no basta "Jose Luis")
+    const comparteApellido = dDef && hiPalabras(String(dDef.nombre).split(',')[0]).some(x => hiPalabras(texto).some(w => hiParecida(w, x)));
+    return { tipo: 'sinLista', sugerido: comparteApellido ? d.id : '' };
+  }
+  return { tipo: 'institucion' };
+}
+// Teléfonos (9 dígitos que empiezan con 9) y correos escritos dentro de un texto: se quitan
+const hiLimpiar = s => String(s ?? '').replace(/\s+/g, ' ').trim()
+  .replace(/(^|\D)9\d{2}[ -]?\d{3}[ -]?\d{3}(?!\d)/g, '$1[celular quitado]').replace(/[^\s@,;:()]+@[^\s@,;:()]+/g, '[correo quitado]');
+function hiFecha(v){
+  if (typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Math.round((v - 25569) * 86400000)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+  const t = String(v ?? '').trim();
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m){ m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/); if (m) m = [m[0], m[3].length === 2 ? '20' + m[3] : m[3], m[2], m[1]]; }
+  if (!m) return '';
+  const iso = m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+  const x = new Date(iso + 'T12:00:00');
+  return !isNaN(x) && isoDe(x) === iso ? iso : '';
+}
+// Columnas por su título; 2023 no tiene título en FECHA ni PROVEIDO (van dos y una columnas antes del código, como en los demás años)
+function hiColumnas(enc){
+  const n = enc.map(c => norm(c).replace(/\s+/g, ' ').trim());
+  const busca = re => n.findIndex(t => re.test(t));
+  const cod = busca(/^codigo de referencia/);
+  const c = { codigo: cod, usuario: busca(/^usuario/), dirigido: busca(/^dirigido a/), numDoc: busca(/^documento de referencia/), carpeta: busca(/^carpeta/),
+    // "DELITO" en 2023–2026; se aceptan también "MATERIA", "MATERIA O DELITO", "DELITO / MATERIA"
+    materia: busca(/^(delito|materia)/), diligencia: busca(/^diligencia/), memo: busca(/^memo/), oficio: busca(/^oficio/), fecha: busca(/^fecha$/), proveido: busca(/^proveido/) };
+  if (c.fecha < 0 && cod >= 2) c.fecha = cod - 2;
+  if (c.proveido < 0 && cod >= 1 && cod - 1 !== c.fecha) c.proveido = cod - 1;
+  return c;
+}
+const hiClave = (codigo, usuario, fecha) => codigoNorm(codigo) + '|' + norm(usuario).replace(/[^a-z0-9ñ]/g, '') + '|' + fecha;
+
+$('btnHistorico').onclick = () => { vistaHistorico('nueva'); $('fondoHistorico').hidden = false; };
+function vistaHistorico(v){
+  marcar($('optVistaHist'), v);
+  $('hiNueva').hidden = v !== 'nueva';
+  $('hiHechas').hidden = v !== 'hechas';
+  if (v === 'hechas') pintarCargasHechas();
+}
+$('optVistaHist').onclick = e => { const o = e.target.closest('.opcion'); if (o) vistaHistorico(o.dataset.v); };
+
+$('hiArchivo').onchange = async () => {
+  const f = $('hiArchivo').files[0];
+  HI = null; hiLibro = null; $('hiResultado').innerHTML = '';
+  $('hiHoja').innerHTML = '<option value="">— Primero elige el Excel —</option>'; $('hiHoja').disabled = true;
+  if (!f) return;
+  $('hiResultado').innerHTML = '<p class="ayuda">Leyendo el Excel…</p>';
+  try {
+    hiLibro = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    // Solo las pestañas de un año (2023, 2024…)
+    const anios = hiLibro.SheetNames.filter(n => /^\s*20\d\d\s*$/.test(n));
+    if (!anios.length){ $('hiResultado').innerHTML = '<p class="error-form">Este Excel no tiene pestañas con el nombre de un año (2023, 2024…).</p>'; return; }
+    $('hiHoja').innerHTML = '<option value="">— Elige la pestaña —</option>' + anios.map(n => `<option value="${esc(n)}">${esc(n.trim())}</option>`).join('');
+    $('hiHoja').disabled = false;
+    $('hiResultado').innerHTML = '<p class="ayuda">Elige la pestaña que quieres cargar. Conviene empezar por la más pequeña.</p>';
+  } catch (err){ console.error(err); $('hiResultado').innerHTML = '<p class="error-form">No se pudo leer el archivo. ¿Es un Excel (.xlsx)?</p>'; }
+};
+
+$('hiHoja').onchange = async () => {
+  const hoja = $('hiHoja').value;
+  HI = null;
+  if (!hoja || !hiLibro) { $('hiResultado').innerHTML = ''; return; }
+  $('hiResultado').innerHTML = '<p class="ayuda">Revisando la pestaña y comparando con lo que ya está en la app…</p>';
+  try {
+    await cargarTodos();
+    const [sd, ss] = await Promise.all([getDocs(collection(db, 'defensores')), getDocs(collection(db, 'staff')).catch(() => null)]);
+    HI_DEFS = sd.docs.map(d => ({ id: d.id, ...d.data() }));
+    HI_STAFF = ss ? ss.docs.map(d => ({ id: d.id, nombre: d.data().nombre || '' })).filter(s => s.nombre && !HI_DEFS.some(x => norm(x.nombre) === norm(s.nombre)))
+      : ASISTENTES.map(a => ({ id: a.correo, nombre: a.nombre }));
+    const filas = XLSX.utils.sheet_to_json(hiLibro.Sheets[hoja], { header: 1, defval: '', raw: true });
+    const col = hiColumnas(filas[0] || []);
+    if (col.codigo < 0 || col.usuario < 0 || col.fecha < 0){ $('hiResultado').innerHTML = '<p class="error-form">No encontré las columnas CÓDIGO DE REFERENCIA y USUARIO en la primera fila de esta pestaña.</p>'; return; }
+    const val = (r, k) => col[k] >= 0 ? r[col[k]] : '';
+    const anioHoja = Number(hoja.trim());
+    let vacias = 0, limpiadas = 0;
+    const lista = [];
+    filas.slice(1).forEach((r, i) => {
+      const crudo = { codigo: String(val(r, 'codigo')).trim(), usuario: String(val(r, 'usuario')).trim(), dirigido: String(val(r, 'dirigido')).trim(),
+        numDoc: String(val(r, 'numDoc')).trim(), fechaTxt: val(r, 'fecha') };
+      if (!crudo.codigo && !crudo.usuario && !crudo.dirigido && !crudo.numDoc && !String(crudo.fechaTxt).trim()){ vacias++; return; }
+      const f = { fila: i + 2, fecha: hiFecha(crudo.fechaTxt), fechaTxt: String(crudo.fechaTxt ?? '').trim(), codigo: hiLimpiar(crudo.codigo).toUpperCase(),
+        usuario: hiLimpiar(crudo.usuario).toUpperCase(), dirigido: hiLimpiar(crudo.dirigido).toUpperCase(), numDoc: hiLimpiar(crudo.numDoc).toUpperCase(),
+        carpeta: hiLimpiar(val(r, 'carpeta')).toUpperCase(), materia: hiLimpiar(val(r, 'materia')), diligencia: hiLimpiar(val(r, 'diligencia')),
+        proveido: hiLimpiar(val(r, 'proveido')).toUpperCase(), memo: hiLimpiar(val(r, 'memo')).toUpperCase(), oficio: hiLimpiar(val(r, 'oficio')).toUpperCase(),
+        quitar: false, forzar: false };
+      if (JSON.stringify(f).includes('[celular quitado]') || JSON.stringify(f).includes('[correo quitado]')){ f.limpiada = true; limpiadas++; }
+      f.sinFechaOrig = !f.fecha; // sale en la lista aparte "Filas sin fecha" aunque luego se le ponga fecha
+      lista.push(f);
+    });
+    const nombres = new Map();
+    lista.forEach(f => { if (!nombres.has(f.dirigido)) nombres.set(f.dirigido, { ...hiClasificar(f.dirigido), filas: 0 }); nombres.get(f.dirigido).filas++; });
+    const colMateria = col.materia >= 0 ? `«${String(filas[0][col.materia]).trim()}» (columna ${XLSX.utils.encode_col(col.materia)})` : '';
+    HI = { hoja: hoja.trim(), anioHoja, filas: lista, nombres, vacias, limpiadas, colMateria, filtro: 'aviso' };
+    hiRevisar();
+    pintarHistorico();
+  } catch (err){ console.error(err); $('hiResultado').innerHTML = `<p class="error-form">No se pudo revisar la pestaña (${esc(err.code || err.message)}).</p>`; }
+};
+
+// Estado de cada fila: ya está en la app, repetida dentro del archivo, sin fecha y datos raros
+function hiRevisar(){
+  const enApp = new Set([...cache.values()].map(r => hiClave(r.codigo, r.usuario, r.fecha)));
+  const vistas = new Set();
+  const hoy = hoyIso();
+  HI.filas.forEach(f => {
+    const clave = hiClave(f.codigo, f.usuario, f.fecha);
+    f.estado = !f.fecha ? 'sinFecha' : enApp.has(clave) ? 'existe' : vistas.has(clave) ? 'repetida' : 'nueva';
+    if (f.fecha) vistas.add(clave);
+    const n = HI.nombres.get(f.dirigido) || {};
+    f.avisos = [
+      !f.fecha && (f.fechaTxt ? 'Fecha no válida: «' + f.fechaTxt + '»' : 'Sin fecha'),
+      f.fecha && Number(f.fecha.slice(0, 4)) !== HI.anioHoja && 'Fecha de otro año (' + f.fecha.slice(0, 4) + ')',
+      f.fecha > hoy && 'Fecha futura',
+      !f.usuario && 'Sin usuario',
+      !f.codigo && 'Sin código',
+      !f.dirigido && 'Sin «Dirigido a»',
+      n.tipo === 'sinLista' && 'No está en Defensores',
+      f.limpiada && 'Se quitó un celular o correo del texto'
+    ].filter(Boolean);
+  });
+}
+const hiIncluida = f => !!f.fecha && (f.estado === 'nueva' ? !f.quitar : f.forzar);
+
+function hiOpcionesNombre(){
+  const porArea = {};
+  HI_DEFS.filter(d => d.cesado !== true).forEach(d => (porArea[d.area || 'Sin área'] = porArea[d.area || 'Sin área'] || []).push(d));
+  const cesados = HI_DEFS.filter(d => d.cesado === true).sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'));
+  return '<option value="S">No está en Defensores (se guarda como está escrito)</option><option value="I">Institución, derivación u otra anotación</option>' +
+    `<optgroup label="Personal administrativo">${HI_STAFF.map(s => `<option value="P:${esc(s.id)}">${esc(s.nombre)}</option>`).join('')}</optgroup>` +
+    Object.keys(porArea).sort().map(a => `<optgroup label="${esc(a)}">${porArea[a].sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'))
+      .map(d => `<option value="D:${esc(d.id)}">${esc(d.nombre)}${d.activo === false ? ' (de baja)' : ''}</option>`).join('')}</optgroup>`).join('') +
+    (cesados.length ? `<optgroup label="Cesados">${cesados.map(d => `<option value="D:${esc(d.id)}">${esc(d.nombre)} · ${esc(d.area || '')}</option>`).join('')}</optgroup>` : '');
+}
+// "+ Crear cesado" desde la tabla de nombres: propone apellidos (las dos últimas palabras) y nombres (el resto); se corrige a mano
+const HI_PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
+const hiSinTildes = s => String(s || '').replace(/ñ/g, '\u0001').replace(/Ñ/g, '\u0002').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/\u0002/g, 'Ñ');
+// Igual que Personal y permisos: "APELLIDOS, Nombres", sin tildes (la Ñ se mantiene)
+function hiNombreOficial(apellidos, nombres){
+  const ap = hiSinTildes(apellidos).replace(/[,]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+  const no = hiSinTildes(nombres).replace(/[,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().split(' ').filter(Boolean)
+    .map((p, k) => k > 0 && HI_PARTICULAS.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+  return ap && no ? ap + ', ' + no : '';
+}
+function hiPartesNombre(texto){
+  const t = String(texto || '').trim();
+  if (t.includes(',')){ const i = t.indexOf(','); return { ap: t.slice(0, i).trim(), no: t.slice(i + 1).trim() }; }
+  const w = t.split(/\s+/);
+  return w.length < 3 ? { ap: t, no: '' } : { ap: w.slice(-2).join(' '), no: w.slice(0, -2).join(' ') };
+}
+function hiFormCesado(texto){
+  const p = hiPartesNombre(texto);
+  // Área por defecto: la que más se repite entre los defensores ya unidos en esta pestaña
+  const cuenta = {};
+  HI.filas.forEach(f => { const n = HI.nombres.get(f.dirigido); if (n && n.tipo === 'defensor'){ const d = HI_DEFS.find(x => x.id === n.id); if (d && d.area) cuenta[d.area] = (cuenta[d.area] || 0) + 1; } });
+  const area = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0] || 'Defensa de Víctimas';
+  return `<div class="caja-manual" data-hi-form="${esc(texto)}">
+    <b>Crear cesado</b> <span class="chico">(queda en Defensores como cesado: no aparece para asignar; solo une y busca su histórico)</span>
+    <div class="rejilla">
+      <div><label class="campo">Apellidos</label><input type="text" class="may" data-hi-c="ap" value="${esc(p.ap)}"></div>
+      <div><label class="campo">Nombres</label><input type="text" data-hi-c="no" value="${esc(p.no)}"></div>
+      <div><label class="campo">Área</label><select data-hi-c="area">${['Asistencia Legal', 'Defensa de Víctimas', 'Equipo multidisciplinario'].map(a => `<option ${a === area ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div><label class="campo">Quedará</label><b data-hi-c="vista">${esc(hiNombreOficial(p.ap, p.no) || '— falta apellidos o nombres —')}</b></div>
+    </div>
+    <div class="acciones-coinc"><button type="button" class="si" data-hi-crear-si>Crear cesado</button><button type="button" data-hi-crear-no>Cancelar</button></div>
+    <p class="error-form" data-hi-c="error" hidden></p></div>`;
+}
+const hiValorNombre = n => n.tipo === 'defensor' ? 'D:' + n.id : n.tipo === 'personal' ? 'P:' + n.id : n.tipo === 'institucion' ? 'I' : 'S';
+const HI_TIPO_TXT = { defensor: 'Defensor', personal: 'Personal administrativo', institucion: 'Institución o anotación', sinLista: 'No está en Defensores', vacio: 'Vacío' };
+
+function pintarHistorico(){
+  if (!HI) return;
+  const F = HI.filas;
+  const c = { incl: F.filter(hiIncluida).length, existe: F.filter(f => f.estado === 'existe').length, rep: F.filter(f => f.estado === 'repetida').length,
+    sinFecha: F.filter(f => f.estado === 'sinFecha').length, raras: F.filter(f => f.fecha && f.avisos.some(a => a !== 'No está en Defensores')).length };
+  const N = [...HI.nombres.entries()].filter(([t]) => t);
+  const cn = t => N.filter(([, n]) => n.tipo === t).reduce((s, [, n]) => s + n.filas, 0);
+  const opciones = hiOpcionesNombre();
+  const nombresOrden = N.sort((a, b) => (a[1].tipo === 'sinLista' ? 0 : 1) - (b[1].tipo === 'sinLista' ? 0 : 1) || b[1].filas - a[1].filas);
+  const filtros = { aviso: 'Con aviso o que no se cargan', existe: 'Ya están en la app', repetida: 'Repetidas en el archivo', sinFecha: 'Sin fecha', sinMateria: 'Sin materia o delito', todas: 'Todas' };
+  const pasa = f => HI.filtro === 'todas' ? true : HI.filtro === 'sinMateria' ? !f.materia : HI.filtro === 'aviso' ? (f.avisos.length || f.estado !== 'nueva') : f.estado === HI.filtro;
+  const vis = F.filter(pasa);
+  const sinF = F.filter(f => f.sinFechaOrig);
+  const comoQueda = f => { const n = HI.nombres.get(f.dirigido) || {};
+    return n.tipo === 'defensor' ? (HI_DEFS.find(d => d.id === n.id) || {}).nombre : n.tipo === 'personal' ? (HI_STAFF.find(s => s.id === n.id) || {}).nombre + ' (personal)' : f.dirigido; };
+  $('hiResultado').innerHTML = `
+    <div class="caja-confirmar" style="margin-top:12px">
+      <b>Pestaña ${esc(HI.hoja)}:</b> ${F.length} filas con datos${HI.vacias ? ` (se saltaron ${HI.vacias} vacías)` : ''}.<br>
+      ✔ Se cargarán <b>${c.incl}</b> filas como HISTÓRICO.<br>
+      • Ya están en la app (mismo código, usuario y fecha): <b>${c.existe}</b> — no se cargan.<br>
+      • Repetidas dentro del archivo: <b>${c.rep}</b> — no se cargan.<br>
+      • Sin fecha o con fecha no válida: <b>${c.sinFecha}</b> — no se cargan si no escribes la fecha.<br>
+      • Con datos raros o vacíos (se cargan, revísalas): <b>${c.raras}</b>.<br>
+      • «Dirigido a»: ${cn('defensor')} filas unidas a Defensores, ${cn('personal')} a personal administrativo, ${cn('institucion')} instituciones o anotaciones,
+        <b>${cn('sinLista')} con un nombre que no está en Defensores</b> (se guardan como están escritos).
+      <br>• Materia o delito ${HI.colMateria ? 'leída de ' + esc(HI.colMateria) : '<b>no encontré la columna</b>'}: <b>${F.filter(f => f.materia).length}</b> filas la traen y <b>${F.filter(f => !f.materia).length}</b> vienen vacías en el Excel (se cargan igual; ver «Sin materia o delito»).
+      ${HI.limpiadas ? `<br>• En ${HI.limpiadas} filas se quitó un celular o un correo escrito dentro del texto.` : ''}
+    </div>
+    <h3 style="margin:16px 0 6px;font-size:15px">Nombres de «Dirigido a» (${N.length})</h3>
+    <p class="ayuda">Arriba, en amarillo, los que no están en Defensores. Si alguno sí es un defensor (o es personal o una institución), elígelo aquí: se corrigen todas sus filas.</p>
+    <div class="tabla-bq-wrap"><table class="tabla-bq"><thead><tr><th>Como está en el Excel</th><th>Filas</th><th>Qué es</th></tr></thead><tbody>
+      ${nombresOrden.map(([t, n]) => { const sug = n.tipo === 'sinLista' && n.sugerido ? HI_DEFS.find(d => d.id === n.sugerido) : null;
+        return `<tr class="${n.tipo === 'sinLista' ? 'aviso-hi' : ''}"><td>${esc(t)}${n.tipo === 'sinLista' ? '<span class="aviso-hi">No está en Defensores</span>' : ''}${sug ? `<span class="chico">¿Será ${esc(sug.nombre)}${sug.cesado === true ? ' (cesado)' : ''}? <button type="button" class="mini-boton" data-hi-usar="${esc(t)}" data-id="${esc(sug.id)}">Usar</button></span>` : ''}${n.tipo === 'sinLista' ? (HI.creando === t ? hiFormCesado(t) : `<button type="button" class="mini-boton" style="margin-top:4px" data-hi-crear="${esc(t)}">+ Crear cesado</button>`) : ''}</td>
+          <td style="text-align:center">${n.filas}</td><td><select data-hi-nombre="${esc(t)}">${opciones.replace(`value="${esc(hiValorNombre(n))}"`, `value="${esc(hiValorNombre(n))}" selected`)}</select></td></tr>`; }).join('')}
+    </tbody></table></div>
+    ${sinF.length ? `<h3 style="margin:16px 0 6px;font-size:15px">Filas sin fecha (${sinF.length}): ${sinF.filter(hiIncluida).length} con fecha puesta</h3>
+    <p class="ayuda">No se cargan mientras no tengan fecha. Escribe la fecha en las que puedas; las demás se quedan fuera (puedes cargarlas después en otra carga).</p>
+    <div class="tabla-bq-wrap"><table class="tabla-bq"><thead><tr><th>Fila</th><th>En el Excel decía</th><th>Fecha</th><th>Código</th><th>Usuario</th><th>Dirigido a</th><th>Documento de referencia</th><th>Queda</th></tr></thead><tbody>
+      ${sinF.map(f => `<tr class="${hiIncluida(f) ? '' : 'aviso-hi'}"><td>${f.fila}</td><td>${esc(f.fechaTxt) || '<span class="chico">(vacío)</span>'}</td>
+        <td><input type="date" data-hi-fecha="${f.fila}" value="${esc(f.fecha)}"></td><td>${esc(f.codigo)}</td><td>${esc(f.usuario)}</td><td>${esc(f.dirigido)}</td><td>${esc(f.numDoc)}</td>
+        <td>${hiIncluida(f) ? 'Se cargará' : !f.fecha ? '<span class="aviso-hi">No se carga</span>' : f.estado === 'existe' ? '<span class="aviso-hi">Ya está en la app</span>' : f.estado === 'repetida' ? '<span class="aviso-hi">Repetida en el archivo</span>' : '<span class="aviso-hi">Desmarcada</span>'}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}
+    <h3 style="margin:16px 0 6px;font-size:15px">Filas</h3>
+    <div class="fila-bq"><label class="ayuda" style="margin:0">Ver <select id="hiFiltro">${Object.entries(filtros).map(([k, t]) => `<option value="${k}" ${k === HI.filtro ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <span class="ayuda" style="margin:0">${vis.length} filas${vis.length > 300 ? ' (se muestran las primeras 300)' : ''}. La casilla decide si se carga.</span></div>
+    <div class="tabla-bq-wrap"><table class="tabla-bq"><thead><tr><th>Cargar</th><th>Fila</th><th>Fecha</th><th>Código</th><th>Usuario</th><th>Dirigido a → queda</th><th>Materia o delito</th><th>Aviso</th></tr></thead><tbody>
+      ${vis.slice(0, 300).map(f => `<tr class="${f.estado === 'existe' || f.estado === 'repetida' ? 'ya' : f.avisos.length ? 'aviso-hi' : ''}">
+        <td style="text-align:center"><input type="checkbox" data-hi-fila="${f.fila}" ${hiIncluida(f) ? 'checked' : ''} ${f.fecha ? '' : 'disabled'}></td>
+        <td>${f.fila}</td>
+        <td>${f.estado === 'sinFecha' || f.fechaEditada ? `<input type="date" data-hi-fecha="${f.fila}" value="${esc(f.fecha)}">` : fechaCorta(f.fecha)}</td>
+        <td>${esc(f.codigo)}</td><td>${esc(f.usuario)}</td><td>${esc(comoQueda(f) || '')}</td><td>${esc(f.materia)}</td>
+        <td>${f.estado === 'existe' ? '<span class="aviso-hi">Ya está en la app</span>' : f.estado === 'repetida' ? '<span class="aviso-hi">Repetida en el archivo</span>' : ''}${f.avisos.map(a => `<span class="aviso-hi">${esc(a)}</span>`).join('')}</td></tr>`).join('') || '<tr><td colspan="8">No hay filas en este grupo.</td></tr>'}
+    </tbody></table></div>
+    <div id="hiConfirmar"></div>
+    <div class="acciones-modal"><button type="button" class="btn-cancelar" data-cerrar-modal>Cerrar sin guardar</button>
+      <button type="button" class="btn-principal" id="hiCargar" ${c.incl ? '' : 'disabled'}>Cargar ${c.incl} filas</button></div>`;
+}
+// Vista previa del nombre mientras se escribe (sin volver a pintar la tabla)
+$('hiResultado').addEventListener('input', e => {
+  const f = e.target.closest('[data-hi-form]'); if (!f || !e.target.dataset.hiC) return;
+  const v = hiNombreOficial(f.querySelector('[data-hi-c="ap"]').value, f.querySelector('[data-hi-c="no"]').value);
+  f.querySelector('[data-hi-c="vista"]').textContent = v || '— falta apellidos o nombres —';
+});
+async function crearCesado(f){
+  const texto = f.dataset.hiForm;
+  const nombre = hiNombreOficial(f.querySelector('[data-hi-c="ap"]').value, f.querySelector('[data-hi-c="no"]').value);
+  const area = f.querySelector('[data-hi-c="area"]').value;
+  const err = f.querySelector('[data-hi-c="error"]');
+  const mostrar = t => { err.textContent = t; err.hidden = false; };
+  if (!nombre){ mostrar('Escribe los apellidos y los nombres.'); return; }
+  // Mismo código que Personal y permisos: el nombre sin tildes ni signos
+  const id = nombre.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const ya = HI_DEFS.find(d => d.id === id || norm(d.nombre) === norm(nombre));
+  if (ya){ mostrar(`Ya existe en Defensores: ${ya.nombre}${ya.cesado === true ? ' (cesado)' : ''}. Elígelo en «Qué es» en vez de crearlo.`); return; }
+  const datos = { nombre, area, celular: '', correo: '', sede: '', notas: '', activo: false, cesado: true, cesadoDesde: hoyIso(), rol: 'defensor', actualizadoEn: new Date().toISOString() };
+  f.querySelector('[data-hi-crear-si]').disabled = true;
+  try {
+    await setDoc(doc(db, 'defensores', id), datos);
+    await registrarCambio('Agregó defensor cesado (Importar histórico)', 'defensores', id, {}, { nombre, area, cesado: true });
+    const nuevo = { id, ...datos };
+    HI_DEFS.push(nuevo); CESADOS.push(nuevo);
+    Object.assign(HI.nombres.get(texto), { tipo: 'defensor', id });
+    // Las demás variantes NO se unen solas: solo se actualiza su sugerencia «¿Será …?» (lo elegido a mano no se toca)
+    HI.nombres.forEach((n, t) => { if (n.tipo === 'sinLista'){ const c = hiClasificar(t); if (c.tipo === 'sinLista') n.sugerido = c.sugerido || ''; } });
+    HI.creando = null;
+    hiRevisar(); pintarHistorico();
+    avisar(nombre + ' quedó en Defensores como cesado.', 5000);
+  } catch (e){ console.error(e); f.querySelector('[data-hi-crear-si]').disabled = false; mostrar('No se pudo crear (' + (e.code || e.message) + ').'); }
+}
+$('hiResultado').addEventListener('change', e => {
+  if (!HI) return;
+  const t = e.target;
+  if (t.dataset.hiC) return; // casillas del formulario «Crear cesado»
+  if (t.id === 'hiFiltro'){ HI.filtro = t.value; pintarHistorico(); return; }
+  if (t.dataset.hiNombre !== undefined){
+    const v = t.value, n = HI.nombres.get(t.dataset.hiNombre);
+    Object.assign(n, v === 'S' ? { tipo: 'sinLista', id: '' } : v === 'I' ? { tipo: 'institucion', id: '' } : { tipo: v[0] === 'D' ? 'defensor' : 'personal', id: v.slice(2) });
+    hiRevisar(); pintarHistorico(); return;
+  }
+  if (t.dataset.hiFila){ const f = HI.filas.find(x => x.fila === Number(t.dataset.hiFila)); if (f.estado === 'nueva') f.quitar = !t.checked; else f.forzar = t.checked; pintarHistorico(); return; }
+  if (t.dataset.hiFecha){ const f = HI.filas.find(x => x.fila === Number(t.dataset.hiFecha)); f.fecha = t.value; f.fechaEditada = true; hiRevisar(); pintarHistorico(); }
+});
+$('hiResultado').addEventListener('click', e => {
+  if (!HI) return;
+  const u = e.target.closest('[data-hi-usar]');
+  if (u){ Object.assign(HI.nombres.get(u.dataset.hiUsar), { tipo: 'defensor', id: u.dataset.id }); hiRevisar(); pintarHistorico(); return; }
+  const cr = e.target.closest('[data-hi-crear]');
+  if (cr){ HI.creando = cr.dataset.hiCrear; pintarHistorico(); return; }
+  if (e.target.closest('[data-hi-crear-no]')){ HI.creando = null; pintarHistorico(); return; }
+  if (e.target.closest('[data-hi-crear-si]')){ crearCesado(e.target.closest('[data-hi-form]')); return; }
+  if (e.target.id === 'hiCargar'){
+    const n = HI.filas.filter(hiIncluida).length;
+    $('hiConfirmar').innerHTML = `<div class="caja-confirmar">Se cargarán <b>${n}</b> filas de la pestaña ${esc(HI.hoja)} como HISTÓRICO, con la marca de esta carga (se puede deshacer en «Cargas hechas»). ¿Seguro?
+      <div class="acciones-coinc"><button type="button" class="si" id="hiSi">Sí, cargar</button><button type="button" id="hiNo">No</button></div></div>`;
+    $('hiConfirmar').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+  if (e.target.id === 'hiNo'){ $('hiConfirmar').innerHTML = ''; return; }
+  if (e.target.id === 'hiSi') guardarHistorico();
+});
+
+function datosHistorico(f, cargaId, enMs){
+  const n = HI.nombres.get(f.dirigido) || { tipo: 'vacio' };
+  const d = n.tipo === 'defensor' ? HI_DEFS.find(x => x.id === n.id) : null;
+  const p = n.tipo === 'personal' ? HI_STAFF.find(x => x.id === n.id) : null;
+  const dil = f.diligencia ? [{ tipo: f.diligencia, fecha: '', hora: '', fecha2: '', meet: '' }] : [];
+  return {
+    fecha: f.fecha, anio: Number(f.fecha.slice(0, 4)), mes: f.fecha.slice(0, 7),
+    tipoDoc: '', origen: '', codigo: f.codigo, codigoNorm: codigoNorm(f.codigo), numDoc: f.numDoc,
+    abogadoId: d ? d.id : '', abogadoNombre: d ? d.nombre : n.tipo === 'sinLista' ? f.dirigido : '', abogadoCelular: d ? d.celular || '' : '', abogadoCorreo: d ? d.correo || '' : '',
+    diligencias: dil, diligencia: f.diligencia, dilFecha: '', dilHora: '',
+    prioridad: 'normal', hacer: {}, memoNum: f.memo, oficioNum: f.oficio,
+    proveido: f.proveido, dirigidoA: d ? d.nombre : p ? p.nombre : f.dirigido,
+    plazoVence: '', supFecha: '', supNota: '',
+    apoyoId: '', apoyoNombre: '', apoyoCelular: '', apoyoCorreo: '',
+    padreId: null, usuario: f.usuario, area: d ? d.area || '' : '', carpeta: f.carpeta, materia: f.materia,
+    pendienteProyectar: false, plazoAbierto: false, supAbierta: false,
+    historico: true, cargaId, cargaHoja: HI.hoja, cargaFila: f.fila, dirigidoTipo: n.tipo,
+    creadoPor: usuario.correo, creadoEn: serverTimestamp(), creadoEnMs: enMs
+  };
+}
+async function guardarHistorico(){
+  const lista = HI.filas.filter(hiIncluida);
+  const cargaId = 'HIST-' + HI.hoja + '-' + Date.now();
+  const base = Date.now();
+  $('hiConfirmar').innerHTML = '<div class="caja-confirmar">Guardando… no cierres la ventana.</div>';
+  $('hiCargar').disabled = true;
+  let hechas = 0;
+  try {
+    // En paquetes de 400: cada paquete se guarda completo o no se guarda
+    for (let i = 0; i < lista.length; i += 400){
+      const lote = writeBatch(db), nuevos = [];
+      lista.slice(i, i + 400).forEach((f, j) => {
+        const ref = doc(collection(db, COL));
+        const datos = datosHistorico(f, cargaId, base + i + j);
+        lote.set(ref, datos); nuevos.push([ref.id, datos]);
+      });
+      await lote.commit();
+      nuevos.forEach(([id, datos]) => cache.set(id, { id, ...datos }));
+      hechas += nuevos.length;
+      $('hiConfirmar').innerHTML = `<div class="caja-confirmar">Guardando… ${hechas} de ${lista.length}. No cierres la ventana.</div>`;
+    }
+    await registrarCambio('Importó histórico del Excel (pestaña ' + HI.hoja + ')', COL, cargaId, {}, { filas: hechas, pestaña: HI.hoja });
+    $('hiConfirmar').innerHTML = `<div class="caja-confirmar ok">Listo: ${hechas} filas de ${esc(HI.hoja)} cargadas como HISTÓRICO. Si algo salió mal, «Cargas hechas» › «↩ Deshacer carga».</div>`;
+    const masAntiguo = Math.min(...lista.map(f => Number(f.fecha.slice(0, 4))));
+    if (masAntiguo < primerAnio){ primerAnio = masAntiguo; pintarAnios(); }
+    HI = null; $('hiHoja').value = '';
+    pintar();
+  } catch (err){
+    console.error(err);
+    if (hechas) await registrarCambio('Importó histórico del Excel (pestaña ' + HI.hoja + ', incompleta)', COL, cargaId, {}, { filas: hechas, pestaña: HI.hoja });
+    $('hiConfirmar').innerHTML = `<div class="caja-confirmar">No se pudo terminar (${esc(err.code || err.message)}). Se guardaron ${hechas} de ${lista.length}. Puedes deshacer esta carga en «Cargas hechas» y volver a intentarlo.</div>`;
+  }
+}
+
+// Cargas hechas: se agrupan por su N° de carga; deshacer borra solo las filas de esa carga que nadie usó después
+async function pintarCargasHechas(){
+  $('hiHechas').innerHTML = '<p class="ayuda">Buscando las cargas…</p>';
+  try {
+    const snap = await getDocs(query(collection(db, COL), where('historico', '==', true)));
+    const cargas = {};
+    snap.docs.forEach(d => { const r = d.data(); const c = cargas[r.cargaId] = cargas[r.cargaId] || { id: r.cargaId, hoja: r.cargaHoja, n: 0, desde: r.fecha, hasta: r.fecha, enMs: r.creadoEnMs || 0, por: r.creadoPor };
+      c.n++; if (r.fecha < c.desde) c.desde = r.fecha; if (r.fecha > c.hasta) c.hasta = r.fecha; c.enMs = Math.min(c.enMs, r.creadoEnMs || c.enMs); });
+    const lista = Object.values(cargas).sort((a, b) => b.enMs - a.enMs);
+    $('hiHechas').innerHTML = !lista.length ? '<p class="ayuda" style="margin-top:12px">Todavía no hay cargas históricas.</p>' : lista.map(c => `<div class="tarjeta-bq">
+      <b>Pestaña ${esc(c.hoja)}</b> · ${c.n} filas · fechas del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}<br>
+      <span class="ayuda" style="display:inline">Cargada el ${new Date(c.enMs).toLocaleString('es-PE')} por ${esc(c.por || '')} · N° de carga ${esc(c.id)}</span>
+      <div class="acciones-coinc" id="hiDes-${esc(c.id)}"><button type="button" data-hi-deshacer="${esc(c.id)}">↩ Deshacer carga</button></div></div>`).join('');
+  } catch (err){ console.error(err); $('hiHechas').innerHTML = `<p class="error-form">No se pudieron leer las cargas (${esc(err.code || err.message)}).</p>`; }
+}
+$('hiHechas').addEventListener('click', async e => {
+  const b = e.target.closest('[data-hi-deshacer]');
+  if (b){
+    $('hiDes-' + b.dataset.hiDeshacer).innerHTML = `<span>Se borrarán las filas de esta carga (no las que tengan antecedentes, reasignaciones u opiniones agregadas después). ¿Seguro?</span>
+      <button type="button" class="si" data-hi-des-si="${esc(b.dataset.hiDeshacer)}">Sí, deshacer</button><button type="button" data-hi-des-no>No</button>`;
+    return;
+  }
+  if (e.target.closest('[data-hi-des-no]')){ pintarCargasHechas(); return; }
+  const si = e.target.closest('[data-hi-des-si]');
+  if (!si) return;
+  const cargaId = si.dataset.hiDesSi;
+  const caja = $('hiDes-' + cargaId);
+  caja.innerHTML = '<span>Revisando y borrando… no cierres la ventana.</span>';
+  try {
+    const docs = (await getDocs(query(collection(db, COL), where('cargaId', '==', cargaId)))).docs.filter(d => d.data().historico === true);
+    const ids = docs.map(d => d.id), usados = new Set();
+    // Lo que se agregó después a una fila histórica (antecedente, reasignación, opinión) la deja en su lugar
+    for (let i = 0; i < ids.length; i += 30){
+      const parte = ids.slice(i, i + 30);
+      const [h, r, o] = await Promise.all([getDocs(query(collection(db, COL), where('padreId', 'in', parte))),
+        getDocs(query(collection(db, 'reasignaciones'), where('casoId', 'in', parte))), getDocs(query(collection(db, 'opiniones'), where('casoId', 'in', parte)))]);
+      h.docs.forEach(d => usados.add(d.data().padreId)); r.docs.forEach(d => usados.add(d.data().casoId)); o.docs.forEach(d => usados.add(d.data().casoId));
+    }
+    const borrar = docs.filter(d => !usados.has(d.id));
+    for (let i = 0; i < borrar.length; i += 400){
+      const lote = writeBatch(db);
+      borrar.slice(i, i + 400).forEach(d => lote.delete(d.ref));
+      await lote.commit();
+      borrar.slice(i, i + 400).forEach(d => cache.delete(d.id));
+    }
+    await registrarCambio('Deshizo una carga histórica', COL, cargaId, { filas: docs.length }, { filas: docs.length - borrar.length });
+    pintar();
+    avisar(`Carga deshecha: se borraron ${borrar.length} filas${usados.size ? `; quedaron ${usados.size} porque ya tienen algo agregado después` : ''}.`, 7000);
+    pintarCargasHechas();
+  } catch (err){ console.error(err); caja.innerHTML = `<span class="error-form">No se pudo deshacer (${esc(err.code || err.message)}). Vuelve a intentarlo.</span>`; }
+});
 
 // Cualquier ✕ cierra la ventana en la que está
 document.addEventListener('click', e => {
