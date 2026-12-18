@@ -234,6 +234,7 @@
   .btn-cancelar{background:var(--papel);color:var(--tinta);border:1.5px solid var(--linea)}
   .btn-principal{background:var(--rojo);color:#fff;border:none;padding:11px;border-radius:9px;font-weight:700;cursor:pointer;font-size:15px}
   .btn-principal:disabled{background:#D8CFC3;cursor:default}
+  .mini-boton:disabled{opacity:.45;cursor:default}
 
   /* Historial del caso */
   .linea-hist{display:flex;gap:10px;padding:9px 10px;border-bottom:1px solid var(--linea);font-size:13px;align-items:flex-start}
@@ -5632,9 +5633,9 @@ function pintarHistorico(){
       «Arriba / abajo» son las fechas de las filas con fecha más cercanas en el Excel. Si las dos son iguales, «Poner la fecha de las vecinas» la pone sola (fecha exacta).
       Para un bloque entre dos fechas distintas: márcalas, escribe la fecha, deja marcada «Fecha aproximada» y toca «Poner esta fecha a las marcadas». En la tabla del Drive 1 se verán con la etiqueta FECHA APROXIMADA.</p>
     <div class="fila-bq" style="flex-wrap:wrap;gap:8px;align-items:center">
-      <button type="button" class="btn-blanco" id="hiVecinas" ${nVecinas ? '' : 'disabled'}>Poner la fecha de las vecinas (${nVecinas})</button>
+      <button type="button" class="mini-boton" id="hiVecinas" ${nVecinas ? '' : 'disabled'}>Poner la fecha de las vecinas (${nVecinas})</button>
       <span class="ayuda" style="margin:0">|</span>
-      <button type="button" class="btn-blanco" id="hiMarcarSinF">${sinF.some(f => !f.fecha) && sinF.filter(f => !f.fecha).every(f => f.sel) ? 'Quitar marcas' : 'Marcar las que no tienen fecha (' + sinF.filter(f => !f.fecha).length + ')'}</button>
+      <button type="button" class="mini-boton" id="hiMarcarSinF">${sinF.some(f => !f.fecha) && sinF.filter(f => !f.fecha).every(f => f.sel) ? 'Quitar marcas' : 'Marcar las que no tienen fecha (' + sinF.filter(f => !f.fecha).length + ')'}</button>
       <label class="ayuda" style="margin:0">Fecha <input type="date" id="hiFechaLote" value="${esc(HI.fechaLote || '')}"></label>
       <label class="ayuda" style="margin:0"><input type="checkbox" id="hiAproxLote" ${HI.aproxLote === false ? '' : 'checked'}> Fecha aproximada</label>
       <button type="button" class="btn-principal" id="hiPonerLote" ${sinF.some(f => f.sel) ? '' : 'disabled'}>Poner esta fecha a las marcadas (${sinF.filter(f => f.sel).length})</button>
